@@ -36,7 +36,9 @@ $$M_k = \begin{pmatrix}\cos\delta_k & -\frac{i}{\eta_k}\sin\delta_k \\ -i\eta_k\
 The product $M = M_1 M_2\cdots M_N$ connects superstrate to substrate and yields the
 exact complex $r$, $t$, and $R$, $T$, $A = 1 - R - T$. This is `tmm_reference`'s
 role: it is the **ground-truth oracle** against which the FEM, FDTD, RCWA, and PMM
-backends are all validated on uniform stacks. It is deliberately strict — it raises
+backends are all validated on uniform stacks.
+
+*Intuition — TMM marches the boundary conditions floor-by-floor through the building.* Each uniform layer is a room where the wave does only one boring, predictable thing: it travels as a clean plane wave and picks up a known phase, $\delta_k$. So instead of resolving the field everywhere inside the room, you write down a single $2\times2$ ledger that relates the tangential $E$ and $H$ at the ceiling to the same quantities at the floor. Walking the stack is then just handing that pair of numbers from one layer's floor to the next layer's ceiling — and multiplying the per-layer ledgers in order *is* propagating the wave through the entire stack in one matrix product. It is exact precisely because nothing surprising can happen inside a uniform slab; all the physics lives at the interfaces, which is exactly what the matrix product threads together. It is deliberately strict — it raises
 `ValueError` if a passive stack produces $R < 0$, $T < 0$, or $A < 0$ (the symptom
 of a buried gain layer from a sign error), and its `_passive_sqrt` forces
 $\mathrm{Im}(n) \ge 0$ for a near-lossless metal so a spurious $-0j$ cannot silently
@@ -63,6 +65,8 @@ modal propagation constants; the modes of adjacent slabs are coupled by an
 for evanescent orders). RCWA is spectrally exact as the number of retained orders
 $N \to \infty$.
 
+*Intuition — the eigenproblem asks the slab for its natural standing patterns.* Once you Fourier-expand the periodic permittivity, you have turned "the field varies across the unit cell" into "the field is a weighted sum of a fixed set of plane-wave harmonics." Plugging that into Maxwell inside one slab no longer asks for the field at every point — it asks a sharper question: *what are the self-consistent transverse patterns that simply propagate up or down this slab unchanged in shape, and how fast does each one go?* That is an eigenvalue problem, and its answers are the slab's modes, with eigenvalues setting their propagation constants. The structure is then carried not as a dense spatial grid but as a short list of these modes and their amplitudes — a few well-chosen patterns standing in for the whole field.
+
 Its one well-known weakness is the **Fourier-factorization accuracy floor** for
 metallic gratings under TM polarization: naively Fourier-expanding a product of two
 discontinuous functions converges slowly, and Li's factorization rules are needed to
@@ -76,6 +80,8 @@ zeroth-order co-polarized Jones elements; a p-polarization basis-conversion fact
 ($r_{xx} = -r_p$ at oblique incidence in the Byrnes/tmm convention) is applied so
 the phase matches the TMM convention.
 
+*Intuition — the S-matrix keeps the books on what enters and leaves each interface.* Multiplying transfer matrices is the natural-looking move, but it forces you to carry every mode's full trajectory across the slab — and an evanescent order, which decays exponentially, gets exponentiated into a runaway number that swamps the arithmetic and corrupts the answer. The scattering matrix sidesteps this by refusing to track trajectories at all: at each interface it records only what flows *in* and what flows *out*, like accounting for the money entering and leaving each room rather than following every dollar's path between the walls. Because a decaying mode only ever shows up as a small amount that *went in and never came back out*, it is never exponentiated into overflow. Cascading these in/out ledgers across all the interfaces yields the same physics as the transfer-matrix product, but stays bounded and well-conditioned for evanescent orders.
+
 ---
 
 ## 3. PMM: the polynomial modal method (and the convergence referee)
@@ -87,6 +93,8 @@ series. The payoff is that PMM has **no Fourier-factorization accuracy floor** f
 1-D metallic gratings under TM polarization — the exact case where RCWA converges
 slowly. That makes PMM the natural **convergence referee**: when you need to know
 whether your RCWA order count is enough, PMM is the independent check.
+
+*Intuition — PMM hugs the metal edge that Fourier can only ring around.* A global Fourier series is a sum of smooth waves, so when it tries to represent the abrupt permittivity jump at a sharp metal edge — especially with the field discontinuity that TM polarization puts right at that wall — it overshoots and ripples near the cliff, the Gibbs-like ringing that drags RCWA's convergence to a crawl. PMM changes the basis: it chops the cell into sub-sections and expands the field on each section in high-degree polynomials, so a section boundary can be placed *exactly* on the discontinuity and each piece stays smooth on its own side of the wall. The edge is then resolved cleanly instead of approximated by a chorus of ringing sinusoids. That clean handling of the very case RCWA finds hardest is why PMM is the trustworthy referee for the question "is my RCWA order count actually enough?"
 
 Differences from RCWA, encoded in the bridge (`pmm_backend.py`):
 

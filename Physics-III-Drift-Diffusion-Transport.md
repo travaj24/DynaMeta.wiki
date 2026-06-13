@@ -66,6 +66,10 @@ parameter — it is the exact answer, not a stabilised approximation. DynaMeta
 assembles it in a Kahan-summed form (`kahan3(n₁·B(−v), n₁·v, −n₀·B(v))`, using the
 identity $B(x)+x = B(-x)$) for numerical stability.
 
+> *Intuition — on each edge the solver routes the carriers through a pipe whose flow it already knows exactly.* When the assembly loop reaches a single mesh edge, it does not split the difference between the two node densities and hope. It pins down the one assumption that is physically true between adjacent nodes — that the current is constant along the short segment — and then solves the 1-D continuity equation in closed form, which forces the density to vary *exponentially* across the edge rather than linearly. So the scheme behaves like a plumber who knows the precise flow rate through a length of pipe and back-calculates the pressure at each end, instead of a guesser averaging the two ends and getting the middle wrong. That exactness is exactly why it never produces the negative, oscillating densities a centred difference spits out the moment the field starts shoving carriers faster than diffusion can smooth them.
+
+> *Intuition — the Bernoulli function is a self-throwing switch between two physical regimes.* As the solver walks across the device, the potential step $v$ on each edge tells $B$ which world it is in, and $B$ flips behaviour with no knob for you to turn. Where the band is nearly flat ($v$ small) $B \to 1$ and the carriers are governed by their gradient — plain symmetric diffusion, both nodes weighted equally. Where the band tilts steeply ($v$ large) $B$ collapses one direction and stretches the other, so the carriers simply ride downhill with the field and the upstream node dictates the flow — pure upwinding. The switch is not a heuristic blend; it is the single exact formula whose two tails *are* those two limits, so every edge in between gets the correct interpolation for free.
+
 ### 2.1 The degeneracy enhancement, again
 
 For a degenerate gas the diffusion is enhanced by the generalized-Einstein factor
@@ -132,6 +136,8 @@ a staged solve: seed from charge-neutral equilibrium, do a coupled zero-bias
 Newton, then ramp the bias in fine ($\le 0.05$ V) steps to track the exponential
 I–V.
 
+> *Intuition — you walk the device up to its bias instead of slamming it there.* Newton only converges from a starting guess close to the answer, and the solution at the final voltage can be wildly far from the zero-bias profile — the carrier densities move exponentially with bias. So the solver does not hand Newton the destination cold; it raises the applied voltage a sliver at a time and re-solves at each rung, letting the converged profile from one step become the warm start for the next. It is easing a heavy door open one careful push at a time so it never jams, rather than throwing your shoulder at it and bouncing off. Each small step keeps Newton inside its basin of convergence, and the chain of warm starts walks the whole device smoothly up to the operating point that a single jump would have missed entirely.
+
 ---
 
 ## 5. Newton vs Gummel: how the nonlinear system is solved
@@ -149,6 +155,8 @@ The coupled nonlinear system can be attacked two ways (`dc_solve.py`):
   ohmic transport; for gated accumulation it limit-cycles, so Newton with the
   staged Poisson-presolve is the proven path. The `eq_registry` machinery exists to
   let Gummel surgically delete and re-add named equations.
+
+> *Intuition — two ways to climb the same hill to the solution.* Newton takes the whole coupled system in one stride: it linearises *every* equation about the current guess at once and leaps toward where they all balance simultaneously. That is the long-legged climber who covers ground fast — quadratically — but needs to already be standing near the summit or the leap overshoots into nonsense. Gummel instead shuffles up one variable at a time: hold the carriers still and update the potential, then freeze the potential and update the carriers, and repeat. That is the cautious climber inching up one foothold per move — far steadier on easy slopes, but slow, and on the hard gated-accumulation face the two feet keep undoing each other's progress and the iteration limit-cycles in place instead of reaching the top.
 
 A practical note on convergence tolerances: in SI units the continuity residual is
 in carrier-density units (~$10^{26}$ m⁻³), so the default absolute tolerance used

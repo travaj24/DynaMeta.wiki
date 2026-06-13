@@ -65,6 +65,19 @@ right-hand side reassembles each step. (An internal detail: the mesh is built in
 nanometres, so the volumetric source scales as $Q/S^2$ and the surface flux as
 $q/S$ with $S = 10^9$ — get this wrong and you get a silent factor-of-$S^3$ error.)
 
+*Intuition — each tick is a tiny accounting of heat in versus heat out.* At every
+time step the solver does a local ledger at each mesh point: it weighs how fast that
+point's temperature is allowed to change against how much heat is diffusing in from
+its hotter neighbours plus whatever is generated locally, then nudges the whole field
+forward by one small $\Delta t$. Backward Euler ($\theta=1$) is the cautious
+bookkeeper — it evaluates the diffusion using the *new* temperatures it is solving
+for, which is why it never overshoots and never blows up no matter how large the step:
+it can only ever relax the field smoothly toward steady state. Crank-Nicolson is
+faster and more accurate but splits the difference between old and new, so on a sharp
+turn-on it can ring like a struck bell before settling. Watching it run, you see a
+settling temperature field that quietly slumps toward the steady-state profile of
+Section 1, one stable step at a time.
+
 ---
 
 ## 3. The two-temperature model: when electrons outrun the lattice
@@ -81,7 +94,19 @@ $$C_e(T_e)\frac{\partial T_e}{\partial t} = \nabla\cdot(k_e\nabla T_e) - G_{e\te
 with the electronic heat capacity $C_e \propto T_e$ for a degenerate gas. The
 coupling block $G_{e\text{-}l}(T_e - T_l)$ must enter the FEM stiffness with the
 *dissipative* sign (positive semi-definite); the flipped sign is anti-dissipative
-and the temperatures blow up exponentially. The lumped version
+and the temperatures blow up exponentially.
+
+*Intuition — electrons and lattice run on two different clocks.* The pump light
+couples almost entirely to the lightweight electrons, so they heat first, in
+femtoseconds, while the heavy ions of the lattice barely notice. Only later does that
+energy leak across into the slow, massive lattice over picoseconds. The solver
+therefore carries **two** coupled temperature fields side by side and steps them
+together: a fast, easily-warmed $T_e$ that the pump source feeds directly, and a
+sluggish $T_l$ that warms only second-hand. The coupling term $G_{e\text{-}l}(T_e-T_l)$
+acts like a spring stretched between the two — it continuously drains heat out of the
+hot electrons and into the cold lattice at a rate set by how far apart their
+temperatures are, until the two clocks finally read the same time and the spring goes
+slack. The lumped version
 (`two_temperature_response`, a stiff ODE solved by BDF) and the spatially-resolved
 FEM (`solve_thermal_twotemp_fem`) agree in the insulated limit — the validation
 seam. This is the engine of the ENZ optical nonlinearity: hot electrons (via
@@ -102,7 +127,19 @@ $$\Theta(T) = \int_{T_\text{sink}}^T k(T')\,dT' \quad\Rightarrow\quad \nabla\cdo
 The nonlinear conductivity is absorbed into the change of variable, leaving a
 *linear* Laplace problem $\nabla^2\Theta = -Q$. One linear FEM solve gives $\Theta$;
 the temperature is recovered pointwise by the monotone inversion $T = \Theta^{-1}$
-(Brent's method). The off-switch ($k$ const) reproduces the linear solver
+(Brent's method).
+
+*Intuition — switch to log-paper and the bent curve becomes a straight line.*
+Because $k$ rises or falls with $T$, the steady heat equation is genuinely nonlinear:
+solve it directly and you would have to iterate, guessing $T$, recomputing $k(T)$,
+re-solving, over and over. The Kirchhoff transform sidesteps all of that by
+inventing a new variable $\Theta$ that has already swallowed every bit of the
+temperature-dependence of $k$ inside its definition. In that variable the problem is
+an ordinary linear Laplace solve — the solver does it in **one shot**, no iteration —
+and only afterward un-bends the answer back to real temperature through a single
+monotone table lookup $T=\Theta^{-1}$. It is the same move as plotting an
+exponential on log-paper so that the awkward curve straightens out, doing the easy
+straight-line work, then reading the answer back off the curved axis. The off-switch ($k$ const) reproduces the linear solver
 byte-identically. The single-material FEM version
 (`solve_thermal_kirchhoff_fem`) needs one global $k(T)$ (different per-layer
 $k_i(T)$ break $\Theta$-continuity at interfaces); the exact multi-layer case is
@@ -121,6 +158,18 @@ the heating). `solve_electrothermal_picard` closes it:
 2. Joule source $Q_i = \sigma_i(T_i)|E_i|^2$.
 3. Thermal FEM → $T_i$.
 4. Under-relax $T_i$ and repeat until $\max|\Delta T| < \text{tol}$.
+
+*Intuition — a thermostat hunting for the temperature it already believes.* The
+three quantities chase each other in a circle: the field heats the device (Joule),
+the heat shifts the conductivity, and the shifted conductivity changes the heating.
+The Picard loop breaks the circle by *assuming* an answer and checking it against
+itself — it guesses a temperature, computes the heating that temperature would imply,
+solves the heat equation to see what temperature that heating actually produces, then
+blends the guess with the result (the under-relaxation keeps it from over-correcting
+and oscillating). Each pass the assumed and the computed temperature get closer; the
+loop stops the moment the temperature it fed in equals the temperature it gets back
+out. That self-consistent fixed point is the real operating temperature of the
+device, and it is exactly the value handed off to the thermo-optic model downstream.
 
 The thermal stiffness is factored once outside the loop; only the Joule load
 reassembles. An energy-balance cross-check (`total_joule_W` vs

@@ -74,6 +74,8 @@ potential decides the density, and the density's charge re-shapes the potential.
 The two must be found self-consistently — a Newton iteration in DEVSIM's
 finite-volume discretisation.
 
+> *Intuition — the solver is a guess-and-correct conversation between potential and charge.* Watch the iteration run: it starts with a trial potential $\phi$, asks the Fermi-Dirac statistics "how much charge would sit here under this potential?", then plugs that charge into Poisson's equation and measures how badly the two sides disagree — that mismatch is the **residual**. Newton reads the residual and the local slope (the Jacobian) and nudges $\phi$ in the direction that shrinks the mismatch, like adjusting a guess for a number after each "too high / too low" reply. The charge re-bends the potential, the new potential re-shapes the charge, and the loop repeats; each pass the residual drops roughly quadratically until the field stops moving and the potential and its own induced charge are finally consistent. Convergence *is* the answer: the profile that no longer changes when you recompute the charge it implies.
+
 In the **equilibrium** model (`physics="equilibrium"`, the default and the exact
 steady state of a gated capacitor carrying no DC current) this single Poisson
 equation, with $n(\phi)$ supplied by statistics, *is* the entire Stage-1 problem.
@@ -109,6 +111,8 @@ this and predicts a runaway exponential; Fermi-Dirac correctly saturates. For IT
 the difference is orders of magnitude, so this is not a refinement, it is the
 difference between right and wrong.
 
+> *Intuition — degeneracy makes the electron gas push back like a filling stadium.* Operationally the statistics function is the spring the solver pulls against. With Boltzmann, $n \propto e^{\phi/V_T}$ has no ceiling: every extra millivolt the gate applies multiplies the charge, so as Newton ramps the bias the implied density runs away exponentially and the residual never settles — the solver is fighting a gas with no back-pressure. Fermi-Dirac builds in Pauli exclusion: the low-energy levels are already full, so the next electron must climb to an empty higher state, and that costs ever more potential per electron added. The stadium fills bottom-up — the first fans grab seats instantly, but once it is nearly full each newcomer needs a much longer hunt for a seat — so $n$ grows only as $\eta^{3/2}$, not exponentially. That stiffness is what lets the Newton loop converge to a finite accumulation instead of diverging.
+
 ### 3.1 The Aymerich-Humet F₁ᐟ₂ approximation
 
 There is a practical obstacle: DEVSIM's built-in `fermi` function is **broken** at
@@ -125,6 +129,8 @@ expressible in DEVSIM's expression language using only `pow()` and `exp()` (no
 `sqrt()`, which DEVSIM lacks). It is exposed as `F12_aymerich_humet(eta)` (Python)
 and `F12_aymerich_humet_expr(...)` (the DEVSIM node-model string).
 
+> *Intuition — the approximation hands the solver a clean closed-form it can both evaluate and differentiate.* The true $\mathcal{F}_{1/2}$ is an integral with no elementary form, and DEVSIM's expression engine cannot integrate at every mesh node on every Newton step — and its built-in `fermi` already goes non-monotonic right in ITO's regime, which would feed Newton a charge curve that *decreases* as the band drops and send the iteration backwards. The Aymerich-Humet rational form replaces that with one algebraic line built from `pow()` and `exp()`: cheap to evaluate everywhere, and — because it is a smooth formula — DEVSIM's automatic differentiator can take its exact derivative to fill the Jacobian. So the win is not just accuracy but *mechanism*: the solver gets a charge-vs-potential law that is single-valued, monotone, and analytically differentiable, which is exactly the three things Newton needs from $n(\phi)$ to converge cleanly.
+
 ### 3.2 Calibrating the band reference $\Phi_{c0}$
 
 The reference energy $\Phi_{c0}$ is set so that at zero bias the density equals the
@@ -136,6 +142,8 @@ done by bisection (`invert_F12`, 200 steps to 10⁻¹⁰) with explicit
 bracket-overflow guards that *raise* rather than return a silently miscalibrated
 reference — the house "no silent failure" rule. This calibration is performed by
 `setup_phi_c0(device, region, n_bg_m3, dos_mass_kg)`.
+
+> *Intuition — $\Phi_{c0}$ is a thermostat that pre-sets the band's zero before any bias is dialled in.* The whole density law is anchored to one reference energy, and bisection finds it the way a thermostat finds its set-point: it brackets the answer between an $\eta$ that gives too much charge and one that gives too little, then halves the interval again and again — 200 times, to a part in $10^{10}$ — until the predicted density at zero bias lands exactly on $n_\text{bg}$. This runs *once*, before the gate ramp, so that the un-biased device already reads its true equilibrium background instead of some arbitrary offset; only then does the main Newton solve start applying voltage on top of a correctly-zeroed band. If the bracket ever overflows, the routine raises rather than returning a quietly mis-set reference — a tripped thermostat is better than one silently stuck at the wrong temperature.
 
 ---
 
@@ -219,6 +227,8 @@ contact to its bias voltage with a *uniquely named* Dirichlet node model (sharin
 a name between two contacts on one region causes an empty-row singularity — a
 guarded historical bug). It then runs a staged voltage ramp and returns a
 resampled `CarrierField`.
+
+> *Intuition — the device is diced into tiny control volumes, and the global solve is every local charge-balance satisfied at once.* Finite-volume meshing cuts the cross-section into a grid of small boxes, and DEVSIM writes one bookkeeping rule per box: the electric flux leaving through its faces must equal the net charge enclosed — Gauss's law, applied box by box, each box trading flux only with its immediate neighbours. Stack all those local balances together and you get one big sparse system, mostly zeros because each box touches only a handful of others. The Newton solve does not satisfy the boxes one at a time; it inverts the whole coupled matrix in a single step so that *every* box's balance holds simultaneously — push charge into one corner and the linear solve instantly propagates the potential adjustment to all its neighbours, the way pressing one spot on a tight net tugs the entire mesh taut. The staged voltage ramp just feeds this solver gentle increments so each bias step starts near the last converged shape rather than from scratch.
 
 When the gate is *patterned* (a split or partial gate, so the field is no longer
 purely vertical), the analytic series-capacitor field is insufficient and

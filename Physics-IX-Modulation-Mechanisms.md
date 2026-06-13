@@ -39,6 +39,15 @@ It reads whatever fields it needs — `fields['E']`, `fields['T']`,
 through the `extra_fields` seam (see [[Physics V The Drude Bridge]] §6). The
 convention is fixed: $e^{-i\omega t}$, $\mathrm{Im}(\varepsilon) > 0$ for loss.
 
+*Intuition — each EffectModel is a tiny pluggable transducer, and the optical
+solver is colour-blind to which one is plugged in.* Whatever knob you turn — an
+E-field, a temperature, a magnetization, a crystal fraction — there is one small
+function that takes that knob and hands back the permittivity it produces, and
+that single number is all the solver ever reads. The solver never asks *why* the
+index is what it is; it just propagates light through it. That deliberate
+ignorance is exactly what lets one pipeline carry every modulation type at once:
+swap the transducer, keep the plug, and the rest of the machine doesn't notice.
+
 Mechanisms **compose** by superposition of the *shifts* they induce:
 
 $$\varepsilon_\text{total} = \varepsilon_\text{bg} + \sum_k \Delta\varepsilon_k.$$
@@ -53,6 +62,15 @@ first, which subtracts the zero-drive value so only the genuine shift is added.
 This is the single most common composition error and the docstrings call it out
 explicitly.
 
+*Intuition — DeltaEffect makes everyone chip in a tip, not re-pay the whole
+bill.* Each effect quotes the *full* permittivity, background included, because in
+isolation that is the honest answer to "what is the index now?" But two such
+full quotes share the same underlying background, so adding them raw counts that
+background twice — like two diners each handing over the entire restaurant tab.
+`DeltaEffect` subtracts the zero-drive value first, leaving only the *shift* that
+mechanism genuinely contributes. Then the sum is one shared bill plus everyone's
+separate tip — exactly once each.
+
 Two physics tools recur across mechanisms and live in `base.py`:
 
 - **`as_tensor`** — promote a scalar ε to the isotropic tensor $\varepsilon\mathbf{I}$.
@@ -61,6 +79,16 @@ Two physics tools recur across mechanisms and live in `base.py`:
   $\Delta n(E) = \frac{\hbar c}{\pi}\mathcal{P}\!\int_0^\infty\frac{\Delta\alpha(E')}{E'^2-E^2}dE'$,
   computed by the vectorised Maclaurin alternate-point method. Every
   electro-absorption mechanism uses it.
+
+*Intuition — Kramers-Kronig is causality's accountant, and it never lets you cook
+the books.* You cannot change how much a material absorbs at one colour without
+unavoidably changing how it bends light at every other colour — because cause must
+precede effect, and that single rule ties absorption and refraction into one ledger
+that must always balance. So when an electro-absorption effect computes the change
+in absorption $\Delta\alpha$, the KK integral does the bookkeeping and hands back the
+exact accompanying index change $\Delta n$ for free — no extra physics, just the entry
+the ledger demands. A real modulator pockets both halves at once: the same drive that
+darkens the material also re-phases it.
 
 ---
 

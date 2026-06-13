@@ -77,6 +77,8 @@ and an `OpticalResult`. The helper `SweepResults.from_rows(rows)` pivots that
 list into bias × wavelength arrays for analysis and plotting (see
 [[Function Reference Pipeline Sweep and Results]]).
 
+*Intuition — the three stages are an assembly line, and each station's output is the raw stock the next one bolts onto.* You feed in a voltage; the carrier solver turns it into *where the charge sits*; the bridge turns that into *what the light sees*; the optical solver turns that into a reflection number. Nothing flows backward within a single operating point — the light never reaches back to rearrange the charge mid-calculation — so the coupling is strictly one-directional. That one-way flow is exactly why a plain linear pipeline is the right shape: there is no feedback loop to close, just a hand-off down the line.
+
 ---
 
 ## 2. The package layout
@@ -128,6 +130,8 @@ Because the bridge depends only on these contracts — never on a concrete mesh
 object or TCAD device — you can supply an analytic carrier profile, an ML
 surrogate, a different mesher, or a different optical method, and reuse
 everything else. This is the subject of [[Pluggable Seams]].
+
+*Intuition — the spine is a universal adapter that only ever sees four thin plugs, never the machines behind them.* It knows how to ask a carrier source for densities, ask a geometry builder for regions, ask an ε-map for permittivity, and hand the result to a solver — and nothing more. Because it speaks only to those four contracts and never reaches into a concrete DEVSIM device or a particular mesh, you can unplug either end and snap in a replacement — an analytic carrier model in place of the TCAD solve, a different mesher in place of NGSolve — and the whole middle keeps running untouched. It is swapping the engine without ever opening up the transmission.
 
 ---
 

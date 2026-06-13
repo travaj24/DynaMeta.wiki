@@ -44,6 +44,16 @@ total population is conserved to machine precision. DynaMeta exploits this: rath
 than stiff ODE stepping (real lasers span $\tau_{32}/\tau_{21}\sim10^6$), it uses
 the exact matrix exponential $\exp(A\Delta t)$ (`FourLevelSystem.evolve`).
 
+*Intuition — the exact answer in one jump instead of a million tiny steps.* A naive
+stiff solver would have to creep through this system in steps no longer than the
+fastest lifetime, taking a million-fold more steps than the slow level needs just to
+stay stable. But the rate equations are *linear*, and for a linear system the exact
+state after any interval is a single matrix multiply: the solver forms $\exp(A\Delta
+t)$ once and teleports the four populations forward by one whole output time in a
+single shot. Because every column of $A$ sums to zero, that matrix is exactly
+probability-conserving, so total population stays pinned to machine precision for
+free — no accumulating round-off, no shrinking step to chase the stiffness.
+
 The steady-state inversion is
 
 $$\Delta N_\text{ss} = N_2 - N_1 = \frac{W_p N_{0,\text{ss}}(\tau_{21}-\tau_{10})}{1 + W_p(\tau_{10}+\tau_{21}+\tau_{32})},$$
@@ -93,6 +103,17 @@ the subtlety, easy to get wrong: $r$ is the *zero-field inversion ratio*, not th
 pump ratio $W_p/W_{p,\text{th}}$ — the four-level chain denominator makes those two
 differ. The relaxation-oscillation frequency of a perturbed class-B laser is
 $\omega_\text{RO} = \sqrt{(r-1)/(\tau_p\tau_{21}) - \gamma_\text{RO}^2}$.
+
+*Intuition — the field grows until its gain is sanded down to exactly match the
+loss, not a hair more.* Above threshold the laser is a self-regulating thermostat:
+the field amplifies, and as it amplifies it burns down the very inversion that feeds
+it, until the round-trip gain it experiences has dropped to *precisely* the
+round-trip loss and growth stalls at steady state. The standing-wave twist is that
+the burning is uneven — the bright antinodes of the cavity mode chew through their
+local inversion far harder than the dim nodes — so the solver cannot just take a
+simple gain-over-loss ratio; it must solve the transcendental balance where the
+*mode-weighted* gain equals threshold. The clean closed-form payoff, $u = 3$ at $r =
+3$, is the checkpoint a full FDTD lasing run has to hit on the nose.
 
 ---
 

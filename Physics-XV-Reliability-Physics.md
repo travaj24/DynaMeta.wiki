@@ -35,11 +35,30 @@ process speeds up ~$10^7\times$ going from 300 K to 600 K. This is why hot-bias
 testing at 125–150 °C stresses a device thousands of times harder than room
 temperature.
 
+*Intuition — the Arrhenius exponential is the lever that makes accelerated testing
+possible.* Picture every degradation step as a tiny climber trying to scramble over
+an energy hill of height $E_a$; only the fraction of attempts carrying enough
+thermal kick, $e^{-E_a/k_BT}$, makes it over. Warm the device a little and that
+fraction does not creep up — it explodes, because the temperature sits in the
+exponent. The acceleration factor the model reports is simply the ratio of those two
+exponentials, hot over cold, and that single ratio is why a few weeks baking at
+125 °C can faithfully stand in for years of quiet aging at room temperature.
+
 **Weibull statistics.** When a device has many nominally identical weak sites
 (oxide percolation paths, grain boundaries, surface pits), the *first* one to fail
 kills it — the weakest link. The Weibull distribution
 $P_\text{survive}(t) = e^{-(t/t_{63})^\beta}$ describes this, and the weakest-link
 property means a larger device fails *sooner*: $t_{63}(A_2) = t_{63}(A_1)(A_1/A_2)^{1/\beta}$.
+
+*Intuition — Weibull is why bigger devices fail sooner, and the post-processor is
+doing order statistics, not averaging.* Think of the device as a chain of many
+nominally identical links, where the very first one to snap kills the whole part. A
+chain's strength is set by its *weakest* link, not its typical one — so the more
+links you string together, the more chances you give a freak-weak site to appear
+early. Double the area and you double the number of draws, which is why the
+characteristic life shrinks as $(A_1/A_2)^{1/\beta}$ rather than staying put. The
+model is not asking "how does the average site behave" but "how soon does the worst
+of many sites give out" — extreme-value statistics on the weakest link.
 
 **Acceleration factors.** A stress test compresses lifetime by running harsher than
 use. The acceleration factor $AF = \text{MTTF}_\text{use}/\text{MTTF}_\text{stress}$

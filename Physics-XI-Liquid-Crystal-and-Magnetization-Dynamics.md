@@ -65,6 +65,8 @@ A 2-D solver (`director_profile_2d`) handles laterally-patterned gates with
 fringing fields by relaxing the director on a Laplace electrostatic field. Chiral
 / twisted-nematic cells add an azimuthal twist and the Gooch-Tarry transmission.
 
+*Intuition — the threshold is a tug-of-war, and past it the solver has to jump to the tilted rope.* Below threshold the elastic "stiffness" of the director wins: the field's torque cannot overcome the spring that anchors the molecules flat, so the only solution is the flat one. Crank the voltage past $V_\text{th}$ and the field's torque finally out-pulls the spring, and the molecules tilt. The catch for the solver is that this is a *pitchfork* bifurcation — right at threshold the flat solution does not vanish, it just goes unstable, so a naive minimizer started cold will happily sit on the still-valid-looking flat branch and report "nothing happened." That is why `director_profile_bvp` ramps the voltage up from just above threshold and *seeds* a small tilt: it nudges the solver onto the new tilted branch and then follows it by continuation, instead of trying to find the tilt from a standing start where the flat answer is a trap.
+
 > **A convention warning.** Two angle conventions coexist: the 1-constant solver
 > uses the *plate-plane* convention ($\theta = 0$ planar), the BVP/dynamics use the
 > *field-axis* convention ($\theta = 0$ homeotropic). The bridge
@@ -93,6 +95,8 @@ effective viscosity reduced by the Leslie coefficients) speeds up reorientation 
 treated as an upper bound, since the local model neglects the wall flow boundary
 conditions.
 
+*Intuition — the time integration is molasses-damped un-tilting, not a snap.* Cut the field and the molecules do not spring back to flat in an instant: they have to turn through a viscous fluid, like an arrow embedded in honey. The method-of-lines solver marches the tilt angle $\theta(z,t)$ forward step by step, and at every step it weighs two opposing torques against each other — the elastic restoring torque ($K\,\partial^2\theta/\partial z^2$) that wants the director flat, pulling against the rotational drag ($\gamma_1\,\partial\theta/\partial t$) that resists any turning. Because the spring is weak and the drag is heavy, the cell eases back rather than ringing; the slowest mode bleeds off exponentially on the timescale $\gamma_1 d^2/(K\pi^2)$, which is exactly the decay the solver should reproduce.
+
 ---
 
 ## 4. Landau-Lifshitz-Gilbert magnetization dynamics
@@ -120,6 +124,8 @@ $\mathbf H$ is in A/m while the torque needs $B = \mu_0 H$. Integrated by BDF wi
 per-step unit-sphere renormalization (`LLGMacrospin.simulate`). The resulting
 $\hat m(t)$ feeds the `VectorMagnetoOpticModel` of
 [[Physics IX Modulation Mechanisms]] via the `llg_extra_fields` driver.
+
+*Intuition — the magnetization is a tetherball that orbits before it settles.* The vector $\hat m$ does not simply swing to point along the field — it *orbits* the field. The first term is Larmor precession, the same way a spinning top sweeps a cone around gravity instead of falling straight down; on its own it would orbit forever. The second term, Gilbert damping, is the friction in the tether: it always drags $\hat m$ a little toward the field axis, so the orbit slowly spirals inward like a tetherball winding down its pole. The solver time-steps this orbit-and-spiral together, and crucially it renormalizes $\hat m$ back to unit length after every step — so $|\hat m| = 1$ is held exactly (precession only rotates, it never stretches) while the magnetic energy slides monotonically downhill to the aligned state.
 
 ---
 

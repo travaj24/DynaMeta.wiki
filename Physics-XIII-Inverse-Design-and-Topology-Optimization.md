@@ -40,6 +40,16 @@ a co-state marched *backwards in time*, accumulating $\partial J/\partial p_i$ a
 every cell. The simple statement: *the backward pass visits every parameter once,
 so the full gradient costs the same as the forward solve regardless of $N$.*
 
+*Intuition — one extra solve buys the sensitivity to every pixel at once.* The
+forward run tells you a single number: how good this design is. The trick of the
+backward pass is that it then replays the entire computation in reverse, and on that
+one return trip it tallies how much the figure of merit would move if you nudged
+each of the thousands of design pixels — all of them, in a single sweep. It is the
+chain rule walked from the answer back to the inputs: each link in the long chain is
+visited exactly once, so the price of the *complete* gradient is one extra solve, not
+one solve per pixel. That single fact is what makes optimizing over a megapixel of
+free-form material tractable at all.
+
 DynaMeta does not hand-code the adjoint loop. Instead the JAX-FDTD backend is built
 entirely from differentiable primitives inside a `lax.scan`, so `jax.grad` traces
 the computation graph and applies reverse-mode autodiff automatically — the adjoint
@@ -91,6 +101,17 @@ a fabricable pattern. The `binarization` score reports the fraction of pixels th
 ended up cleanly 0 or 1 — a manufacturability metric. The intuition: *optimize in a
 soft, forgiving world first, then gradually harden the rules until the answer is
 manufacturable, rather than fighting a discrete problem from the start.*
+
+*Intuition — gradually harden the rules instead of fighting the brutal discrete
+problem from the start.* Early in the schedule the projection is barely sharp, so the
+permittivity landscape is grey, smooth, and forgiving — every pixel can take any
+in-between value and the optimizer slides downhill freely toward a good rough layout.
+Then the continuation slowly cranks $\beta$ up, pinching the tanh into a steeper and
+steeper step that forces each pixel to commit to clean 0 or 1, i.e. to one
+fabricable material or the other. It is annealing in spirit: you let the design relax
+in an easy, fuzzy world first and only tighten the manufacturability constraints as
+you close in on a buildable answer — far gentler than confronting the raw discrete
+0/1 optimization, which is a minefield of bad local optima, on the first step.
 
 ---
 

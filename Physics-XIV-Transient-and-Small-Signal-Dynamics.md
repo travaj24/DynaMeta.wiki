@@ -34,6 +34,17 @@ halves it on a Newton failure, down to a $10^{-19}$ s floor. A practical caution
 the initial step must not be far smaller than the device's RC time, or the
 charge/$\Delta t$ term dominates and ill-conditions the Jacobian.
 
+*Intuition — the transient solve is a movie of the gate charging, frame by frame.*
+The solver walks the device through real time, and at every step it asks the same
+question: given the voltage a little later, where must the carriers settle so that
+current, charge, and field all balance? It answers with a Newton solve at that
+instant, then takes a step forward. When the device is coasting calmly it stretches
+the step to cover more time per frame; when Newton starts to struggle near a fast
+transition it shrinks back down — exactly like a video that drops to slow-motion for
+the action and fast-forwards through the quiet parts. The result is a sequence of
+self-consistent snapshots that, played in order, show the accumulation layer
+filling.
+
 ---
 
 ## 2. Small-signal AC admittance
@@ -52,6 +63,16 @@ capacitance that, with the access resistance, sets the RC-limited modulation
 bandwidth — the analysis-side `lumped_rc_bandwidth` and `modulator_figure_of_merit`
 helpers (see [[Function Reference Analysis Viz and IO]]) roll it into an
 $f_\text{3dB}$.
+
+*Intuition — ssac taps the device and listens to how it rings.* Hold the DC
+operating point perfectly still, then wiggle the voltage by an infinitesimal sine.
+The solver linearises around that fixed point and reports two numbers: the part of
+the current that swings in step with the voltage (the conductance $G$) and the part
+that lags a quarter cycle behind it (the capacitance $C$). Because the device is
+just a fixed linear RC in this tiny neighbourhood, a single frequency sweep reveals
+the *entire* admittance — there is no need to re-solve the nonlinear physics at each
+tone, only to ask how the already-frozen device passes a small jiggle through. That
+is why one cheap linear solve per frequency hands you the whole $Y(f)$ curve.
 
 ---
 
@@ -93,7 +114,17 @@ by `optical_transient_response`, which chains three physics stages at each insta
 
 This is the **quasi-static approximation**: the optical field is solved in steady
 state at each carrier snapshot, valid because the carrier dynamics ($\tau\sim$
-10–100 ps) are far slower than the optical settling (~10 fs). An optional
+10–100 ps) are far slower than the optical settling (~10 fs).
+
+*Intuition — light is fast enough that the solver can treat every carrier snapshot
+as frozen.* The optical field finishes ringing into its steady reflectance in
+femtoseconds, while the carriers it sees take picoseconds to move — a thousandfold
+slower. So the solver never has to chase a moving target: at each instant it grabs
+the current carrier profile, treats it as a still photograph, and computes the plain
+static reflectance of *that* frozen stack. The $R(t)$ waveform is then just those
+stills laid end to end — recomputing the steady reflectance at each moment's carrier
+density and flipping through them fast enough that the sequence looks like a moving
+picture. An optional
 `drude_of_t(t)` callback supplies a per-instant material model — for example a
 carrier-heating coupling where the hot-electron temperature (from the
 [two-temperature model](Physics-X-Thermal-and-Electro-Thermal-Physics)) raises the

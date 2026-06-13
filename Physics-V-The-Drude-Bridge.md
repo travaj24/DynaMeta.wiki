@@ -48,6 +48,8 @@ Each symbol is a physical knob:
   [three masses](Theory-and-Conventions#5-the-three-effective-masses) and using
   the wrong one is a silent error.
 
+*Intuition — the electron sea is a mass on a spring with friction, and light is the hand that shakes it.* The carriers have inertia (the mass), a restoring stiffness set by their own collective pull (the plasma frequency), and drag from collisions (the damping). Drive this oscillator below its natural frequency and it moves in step and shoves back — the field bounces off, and the material looks like a metal. Drive it faster than it can possibly respond and it simply can't keep up, so the light slips straight through and the material looks like a dielectric. Right at the crossover the sea's pushback exactly cancels the bound-electron background: the net response goes to zero, the field inside balloons, and the index turns hypersensitive — a tiny nudge in how many electrons are present swings the optics enormously.
+
 The interface is `DrudeOptical(eps_inf, m_opt_kg, gamma_rad_s)`; the mass and
 damping can be callables of $n$, and `fit_drude_params(...)` least-squares-fits the
 three constants to measured complex-permittivity samples (representative ITO fit:
@@ -132,6 +134,8 @@ imaginary eigenvalue (inadvertent gain). This algebra is the subject of
 carries the carrier-density Drude path and every other modulation mechanism
 through one seam.
 
+*Intuition — the n→ε map is just a per-point lookup that translates "where the charge is" into "what the light feels."* Hand it the local state at a single point — carrier density, and optionally the field, temperature, or material state sitting there — and it hands back one complex permittivity number the optical solver can actually use. It runs once for every point in the cell, so the whole spatial map of electrons becomes a whole spatial map of permittivity. This is the exact seam where the electrostatics vocabulary ends and the optics vocabulary begins; everything upstream speaks in charge, everything downstream speaks in ε, and this lookup is the dictionary between them.
+
 ---
 
 ## 5. The carrier-field lift: 2-D → 3-D
@@ -143,6 +147,8 @@ carrier density, not on the permittivity* — so the background $n_\text{bg}$ re
 the correct ε through the same `NToEpsMap`, avoiding a class of grid-corner
 background bugs. The three lifts (`core/lift.py`):
 
+*Intuition — lift the raw ingredient, not the cooked dish.* It is tempting to lift the permittivity directly, but ε is the nonlinear end-product, and stretching it into the empty $y$-cells contaminates the untouched background with whatever rounding the map happened to produce there. Lift the density instead — the genuine physical quantity — and only afterward run every point, accumulated or not, through the *same* n→ε map. Then the regions that never accumulated land on exactly the baseline permittivity by construction, because they were fed exactly the baseline density.
+
 - **`IdentityLift`** — a native 3-D carrier field, passed through.
 - **`ExtrudeLift`** — a $y$-translationally-invariant device (a 1-D grating): the
   2-D profile is repeated along $y$. Honest only for genuinely $y$-invariant
@@ -153,6 +159,8 @@ background bugs. The three lifts (`core/lift.py`):
   the lift synthesises the $y$-profile from the $x$-profile and forms their
   normalised outer product at each vertical level. It captures the square symmetry
   of patch-corner accumulation that pure extrusion misses.
+
+*Intuition — the lift reconstructs a whole 3-D loaf from a single 2-D slice.* The carrier solver only ever computed one `(x, z)` cross-section, so the missing $y$-direction has to be invented rather than measured. `ExtrudeLift` is the dumb-but-honest version: smear that one slice straight through $y$, valid only when the device genuinely doesn't change along $y$. `SeparableXYLift` is the smarter reconstruction for a four-fold-symmetric square patch — there the accumulation looks the same along $y$ as along $x$, so the lift reuses the $x$-profile as the $y$-profile and multiplies the two together (an outer product) at each height. That product naturally piles charge up in the corners of the square, the way it physically does, which a plain extrusion would flatten away.
 
 `choose_lift(device_symmetry, "auto", ...)` selects `SeparableXYLift` for a c4v
 device and `ExtrudeLift` otherwise. The separable lift enforces two preconditions

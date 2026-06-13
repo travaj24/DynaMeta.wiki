@@ -36,6 +36,14 @@ component at the next time step is an explicit function of its neighbours now. T
 explicitness is FDTD's great virtue (trivially parallel, naturally broadband) and
 its constraint (the time step is bounded — §3).
 
+*Intuition — E and H are two rowers whose strokes alternate.* The leapfrog march
+never solves the two curl equations together; it lets the fields take turns. H
+updates from the curl of E half a step in the past, then E updates from the curl of
+the H that was just produced — each stroke pulls the boat forward using the other's
+last pull. Nothing is ever inverted: every cell simply reads its immediate
+neighbours and steps once forward, which is exactly why FDTD parallelises trivially
+— no cell waits on a distant solve, only on the patch next door.
+
 ---
 
 ## 2. The Yee grid: why E and H are staggered
@@ -49,6 +57,15 @@ clean second-order central difference using only nearest neighbours — no
 interpolation, and the discrete divergence stays exactly zero if it starts zero.
 The 2-D reductions carry $\{E_y, H_x, H_z\}$ (TE) or $\{H_y, E_x, E_z\}$ (TM); the
 1-D case carries $\{E_x, H_y\}$.
+
+*Intuition — the staggering is what makes each curl land on its own peg.* A curl is
+a difference of one field taken across a little loop, and its natural home is the
+centre of that loop. By putting E on the cell edges and H on the cell faces, Yee
+arranges things so the curl of E falls precisely where an H component already sits,
+and the curl of H falls precisely where an E component sits. The solver therefore
+never has to average a field over to where it is needed — the value is already
+there — and because every loop closes cleanly, whatever divergence the fields start
+with they keep, so charge is conserved for free rather than having to be policed.
 
 The leapfrog updates, with a semi-implicit Drude current, are
 
@@ -72,6 +89,16 @@ stability constraints near the plasma edge) and sizes the grid from the
 *dispersive* $|n|(\omega_\text{min})$ so a below-plasma metal's skin depth is never
 under-resolved.
 
+*Intuition — CFL is the simulation's posted speed limit.* Each step, the leapfrog
+only lets information hop from a cell to its immediate neighbour, so the grid can
+move news at most one cell per tick. If you make the time step too large, you are
+asking real light to cross more than one cell in that tick — the physics needs to
+tell a far cell something the grid has no way to deliver in time. The unsupportable
+signal does not just lose accuracy; it teleports ahead of where causality allows,
+feeds back on itself, and the field amplitude doubles and redoubles into a numerical
+explosion. Keeping $\Delta t$ under the limit guarantees the grid can always carry
+the message at least as fast as the wave demands.
+
 ---
 
 ## 4. Absorbing boundaries and the two-run spectrum
@@ -92,7 +119,17 @@ $$R(\omega) = \left|\frac{\mathcal{F}[E_\text{tot,L} - E_\text{inc,L}]}{\mathcal
 
 One broadband pulse gives $R(\omega)$ and $T(\omega)$ across the whole band at once
 — this is FDTD's signature advantage. A `band` mask drops frequencies the pulse
-under-excited (below 5 % of peak amplitude). For *diffracting* structures the
+under-excited (below 5 % of peak amplitude).
+
+*Intuition — one sharp tap rings every colour at once.* A short, sharp pulse is not
+a single frequency; by the uncertainty of the Fourier transform a brief flash in
+time contains every colour in the band simultaneously. So you strike the structure
+once with that broadband tap, record how the field wiggles as the structure rings,
+and Fourier-transform the wiggle — a single time-domain run reads off R and T at
+every frequency at once, instead of re-running per colour. The reference run, with
+no structure present, is simply the recording of "what went in," and dividing the
+structured response by it isolates "what the structure did" from "what the tap
+already contained." For *diffracting* structures the
 solver separates the specular (0-order, from the spatial-average field) from the
 total flux (from the time-averaged Poynting vector summed over the probe plane,
 which by Parseval captures every diffraction order).
@@ -110,6 +147,16 @@ fields complex but the envelope strictly periodic. A neat consequence: a single
 constant-$k_\parallel$ run gives a *broadband angular sweep*, because the physical
 angle $\theta(f) = \arcsin(k_\parallel c/2\pi f)$ is frequency-dependent. Validated
 against s- and p-pol Fresnel/TMM.
+
+*Intuition — peel off the tilt and time-step only the leftover.* A tilted wave
+won't repeat across one cell — its crests march sideways as they cross — so the
+periodic box can't hold it directly. The solver's trick is to factor the wave into
+the part it already knows (the steady sideways tilt phase $e^{ik_\parallel x}$) times
+a remainder that *does* repeat cell-to-cell, and then march only that slowly-varying
+remainder, slipping the known tilt into every $x$-derivative. Because the solver
+fixes the sideways wavenumber $k_\parallel$ rather than the angle, one run quietly
+covers a fan of angles: low frequencies see that same sideways push as a steep tilt
+and high frequencies as a shallow one, so the band sweeps the angle for free.
 
 ---
 

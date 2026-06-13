@@ -45,6 +45,8 @@ the difference from a known background — which is smaller and better-behaved t
 the total field, and the absorbing boundaries only have to absorb the scattered
 part.
 
+*Intuition — the solver photographs only what changed between two frames.* Instead of computing the entire field — the blazing incident beam plus every ripple the structure adds — it first writes down the field that *would* exist if the device were not there (the bare incident wave and its plain-interface reflections), then subtracts it away analytically. What remains to be solved for is just the disturbance the structure stirs up: a faint, localized correction that lives only where the patterning sits. The solver spends all its resolution on that small difference rather than on a giant signal it already knew, so round-off errors and the absorbing borders only ever see the gentle scattered part.
+
 ---
 
 ## 2. Why HCurl (Nédélec) elements
@@ -61,7 +63,9 @@ modes that pollute the solution.
 continuity and nothing more. They assign degrees of freedom to mesh *edges* rather
 than nodes, and the basis functions are tangentially continuous but normally
 discontinuous across faces — exactly the physics. This eliminates both failure
-modes. The Galerkin weak form solved is
+modes.
+
+*Intuition — each edge holds a little loop of circulation, and the loops tile into a curl-respecting field.* Picture a mesh edge as a tiny segment along which the field is allowed to "flow"; the unknown the solver stores is how much field runs *along* that edge. Because neighboring tetrahedra share an edge, they automatically agree on the field's component pointing along it — the tangential part — while letting the perpendicular part jump freely across the face between them, which is precisely what Maxwell allows at a material interface. The result is that the basis can never accidentally manufacture a smooth full-vector field where the physics demands a kink, so the swarm of spurious zero-energy modes that plague node-based elements simply has nowhere to live. The Galerkin weak form solved is
 
 $$\int_\Omega\Big[(\nabla\times\mathbf{E}_\text{scat})\cdot(\nabla\times\mathbf{v}) - k_0^2\,\varepsilon\,\mathbf{E}_\text{scat}\cdot\mathbf{v}\Big]\,dV = k_0^2\int_\Omega(\varepsilon - \varepsilon_\text{bg})\,\mathbf{E}_\text{bg}\cdot\mathbf{v}\,dV$$
 
@@ -111,6 +115,8 @@ into an exponentially decaying one inside the PML while leaving it untouched
 outside. For the constant-stretch HalfSpace PML, the stretch factor folds into a
 diagonal anisotropic material tensor $\Lambda = \mathrm{diag}(s_z, s_z, 1/s_z)$.
 
+*Intuition — the PML is a thin border of fictitious molasses that quietly drowns an outgoing wave before it can bounce back.* Real space ends at the mesh boundary, but a wave heading off to infinity would normally hit that wall and reflect, contaminating the answer with a phantom echo. The PML fakes the missing infinity by warping the $z$ coordinate into the complex plane, which to a traveling wave looks exactly like wading into ever-thickening syrup: it keeps moving forward but loses amplitude with every step, fading to nothing well before it reaches the edge. Because the warp is perfectly impedance-matched at the entrance, the wave slides into the molasses without noticing the boundary — no reflection forms — and the device sees a clean, semi-infinite half-space above and below.
+
 For **scalar** ε, NGSolve's built-in `mesh.SetPML(HalfSpace(alpha=1j))` is the
 heavily-validated path. For **tensor** ε it is *wrong* — the coordinate stretch
 mis-transforms the anisotropic medium, perturbing the off-diagonal component by a
@@ -140,10 +146,14 @@ strength, leaving the system badly conditioned and iterative solvers prone to
 stalling. The solver checks the relative residual after the solve and warns above
 $10^{-3}$.
 
+*Intuition — the ENZ regime is a tug-of-war with one side gone limp.* The matrix the solver iterates on is a balance between two forces: the curl-curl term, which resists the field bending in space, and the mass term, weighted by $\varepsilon$, which ties the field to the local material response. When $\mathrm{Re}(\varepsilon)$ drops toward zero, the mass team lets go of the rope while the curl-curl team keeps pulling at full strength, so the two scales the solver must juggle drift wildly apart. With nothing to hold the gradient (curl-free) part of the field in check, GMRes wanders — each correction barely shrinks the residual — and the iteration stalls or creeps, which is exactly why ENZ devices need the strongest preconditioning the solver has.
+
 The default preconditioner is **BDDC** (Balancing Domain Decomposition by
 Constraints) paired with GMRes — `linear_solver="bddc_gmres"` — which decomposes
 the mesh into subdomains, solves each exactly, and enforces continuity through a
-coarse global solve, well-matched to the HCurl space. For very large 3-D problems
+coarse global solve, well-matched to the HCurl space.
+
+*Intuition — "assemble and solve" is a room full of people each solving their own patch, then reconciling the seams.* The weak form turns Maxwell into one enormous linear system $A\mathbf{x} = \mathbf{b}$ with millions of unknowns — but the matrix is almost entirely zeros, because each edge's equation only touches its immediate neighbors. GMRes never inverts that matrix outright; it makes a guess at the field, sees how badly that guess fails to satisfy the equations (the residual), and nudges it, over and over, walking downhill toward the true answer. BDDC is what makes those steps land: it hands each subdomain to its own "solver" to work out exactly, then runs a small global negotiation to make the patches agree along their shared boundaries — many people each finishing their corner of the puzzle, then stitching the seams so the picture is continuous everywhere. For very large 3-D problems
 the auxiliary-space Maxwell solver **AMS** (HYPRE) is spectrally optimal, but it
 requires NGSolve built with HYPRE and is gated behind `DYNAMETA_AMG_OK=1` because
 the standard wheel lacks it and attempting it segfaults; it is *not* the default

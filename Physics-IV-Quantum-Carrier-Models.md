@@ -66,6 +66,8 @@ $$n_{s,i} = \frac{g_s g_v\, m^*\, k_B T}{2\pi\hbar^2}\,\ln\!\big(1 + e^{(E_F - E
 an order-1 term via the dilogarithm). The Poisson half then re-solves the
 potential from this quantum density, and the two are iterated to self-consistency.
 
+*Intuition — self-consistency is a negotiation between two solvers that disagree.* The Schrödinger solver speaks first: "given this potential well, here is exactly where the electrons want to live — these wavefunctions, these sub-band floors." It hands that charge distribution to the Poisson solver, which retorts: "if that is where the charge sits, then *this* is the potential it actually produces" — and the new potential is not the one Schrödinger assumed. So the answer goes back: Schrödinger re-solves its eigenproblem on the corrected well, gets slightly different wavefunctions, hands them back, and Poisson corrects again. Each pass the disagreement shrinks, the two answers converge toward each other, and when neither solver changes the other's input any more the handshake has settled — that fixed point is the self-consistent state.
+
 ### 2.1 The Trellakis predictor-corrector
 
 Naively alternating the Schrödinger and Poisson solves *limit-cycles*: a small
@@ -78,9 +80,13 @@ damps the churn in the *set* of bound states. The solver flags `converged` — a
 isolated-well mode the state set can still churn (audit SP-1), so the robust
 configuration for the degenerate ITO slab is slab mode (retain all sub-bands).
 
+*Intuition — the predictor-corrector steers toward where the car will be, not where it is.* The naive loop limit-cycles because it trusts each new density completely: a nudge to the potential moves the sub-band floors, the floors move the charge, the charge over-corrects the potential, and the system oscillates around the answer without ever landing on it. Trellakis refuses to take the raw new density at face value. Instead it *predicts*, analytically, how each sub-band floor will glide as the potential shifts ($E_i \to E_i + \Delta U$) — it already knows which way the eigenvalues lean — and folds that prediction into a damped inner Newton step. So rather than chasing the car's current position and forever lagging behind, the solver aims at where the floors are heading, takes a measured step in that direction, and the oscillation collapses into a smooth glide to the fixed point.
+
 ### 2.2 Boundary conditions and the dead layer
 
 The dead layer is a *boundary-condition* effect, and the solver gives you control:
+
+*Intuition — the dead layer is something the eigenvalue solve simply cannot avoid.* The hard oxide wall enters as a Dirichlet condition: every wavefunction is pinned to zero there. So when `eigh_tridiagonal` enumerates the available states, *none of them* can have amplitude at the wall — there is no eigenstate the electron could occupy that would let it sit against the oxide. The charge is built from $\sum_i n_{s,i}|\psi_i(z)|^2$, and since every $\psi_i$ vanishes at the boundary, the sum is forced to zero there too, then climbs back up only over the next nanometre. The classical solver, with no wavefunctions to obey, happily piles charge right at the interface; the quantum solver structurally cannot, so the peak gets shoved ~1 nm back into the body. The dead layer is not added by hand — it falls out of the boundary condition the eigenproblem was handed.
 
 - **Dirichlet both ends** (default): $\psi(0)=\psi(L)=0$, correct for the oxide
   hard wall but inserting an artificial ~0.4 nm dead layer on the *body* side too.
@@ -114,6 +120,8 @@ DEVSIM Newton by promoting it to a 4-variable solve
 (`setup_dg_quantum_correction`, adding `QSqrtN` and `QLambda`). The post-hoc form
 is the validated dead-layer tool; the in-Newton hard-wall variant is marked
 experimental.
+
+*Intuition — density-gradient buys the dead layer without ever computing a wavefunction.* The Schrödinger-Poisson route pays for the dead layer by diagonalising an eigenproblem at every step — expensive, because it tracks every individual state just to learn that the charge must back away from the wall. Density-gradient skips all of that and bolts a single extra term onto the classical equations: a "quantum pressure" $\Lambda$ that flares up wherever $\sqrt{n}$ curves sharply, which is precisely at the wall where the classical density tries to spike. That pressure shoves charge away from the sharp gradient, all on its own, reproducing the same ~1 nm setback the eigenstates would have produced — but the solver never builds a $\psi$, never diagonalises anything, just carries one more field through the existing Newton loop. It is the quantum dead layer purchased on a budget: the *effect* of confinement without the *machinery* of confinement.
 
 ---
 
