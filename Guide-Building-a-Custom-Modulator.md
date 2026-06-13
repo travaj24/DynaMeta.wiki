@@ -6,8 +6,7 @@ device; it builds up each piece of the `Design` one step at a time, shows two
 or three concrete variations at each stage, and ends with the complete pipeline
 call and how to read the results.
 
-If you are running a Park 2021 replica for the first time, start with
-[[Tutorial The Park 2021 Modulator]] instead. This guide is for the moment you
+This guide is for the moment you
 want to change the geometry, the active material, the carrier physics, or the
 optical backend.
 
@@ -50,7 +49,7 @@ import numpy as np
 Q_E = 1.602176634e-19
 
 # Background electron density and optical Drude parameters for the
-# active semiconductor (ITO, Park 2021 Fig S2 fit).
+# active semiconductor (ITO, representative near-IR fit).
 ITO_N_BG    = 4.0e20 * 1e6          # m^-3
 ITO_M_OPT   = 0.225 * M_E
 ITO_GAMMA   = 1.1e14                 # rad/s
@@ -192,7 +191,7 @@ stack = Stack(layers=layers, superstrate_material="air", substrate_material="Si"
 Layers are listed **bottom-to-top**. `Stack.z_intervals()` places the bottom of
 the first layer at z = 0 and accumulates thickness upward.
 
-**Variation B — square patch (the Park 2021 baseline):**
+**Variation B — square patch:**
 
 ```python
 from dynameta.geometry import centered_square
@@ -529,7 +528,6 @@ validation.
 - [[The Declarative Data Model]] — reference for every field in `UnitCell`,
   `Layer`, `Stack`, `Electrode`, `Material`, and `Design`.
 - [[Quickstart]] — minimum viable device in under 20 lines.
-- [[Tutorial The Park 2021 Modulator]] — the canonical worked example this guide
   generalises from.
 - [[Architecture Overview]] — how the three pipeline stages fit together.
 - [[Guide Choosing a Carrier Solver]] — equilibrium vs drift-diffusion vs

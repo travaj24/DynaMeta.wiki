@@ -16,7 +16,7 @@ solver.
 
 ## What problem does it solve?
 
-A tunable metasurface modulator (the canonical example is the Park 2021 ITO
+A tunable metasurface modulator (a representative example is a gated ITO
 nanopatch reflector) is genuinely *multi-physics*: a single number — the
 reflectance at 1550 nm under +2 V — depends on a semiconductor electrostatics
 problem (how many carriers accumulate at the gate), a condensed-matter problem
@@ -75,7 +75,7 @@ graph TD
   S --> C{Turn a control signal<br/>into an index change?}
   S --> E{Optimise / inverse-design<br/>a structure?}
   S --> F{Estimate device<br/>lifetime / reliability?}
-  A -->|Run the pipeline| A1[Quickstart + Tutorial]
+  A -->|Run the pipeline| A1[Quickstart + Guide]
   B -->|Pick a carrier solver| B1[Physics II-IV + Guide]
   C -->|Pick a modulation effect| C1[Physics IX Modulation Mechanisms]
   E -->|Differentiable FDTD + adjoint| E1[Physics XIII Inverse Design]
@@ -88,7 +88,7 @@ graph TD
 |---|---|
 | Install the library and its solver stack | [[Installation]] |
 | Run your first pipeline in ~20 lines | [[Quickstart]] |
-| Walk through a real end-to-end device | [[Tutorial The Park 2021 Modulator]] |
+| Build a device step by step | [[Guide Building a Custom Modulator]] |
 | Understand how the three stages fit together | [[Architecture Overview]] |
 | Pin down the sign, unit, and convention rules | [[Theory and Conventions]] |
 | Learn the `Design` / `Stack` / `Electrode` vocabulary | [[The Declarative Data Model]] |
@@ -140,4 +140,4 @@ is in [[Theory and Conventions]].
 - **Source:** https://github.com/travaj24/DynaMeta
 - **Issues:** https://github.com/travaj24/DynaMeta/issues
 - **License:** Apache-2.0
-- **Reference design:** [`examples/park_2021.py`](https://github.com/travaj24/DynaMeta/blob/main/examples/park_2021.py)
+- **Build a device:** [[Guide Building a Custom Modulator]]

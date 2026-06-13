@@ -3,7 +3,6 @@
 - [[Home]]
 - [[Installation]]
 - [[Quickstart]]
-- [[Tutorial The Park 2021 Modulator]]
 
 ### Architecture & Concepts
 

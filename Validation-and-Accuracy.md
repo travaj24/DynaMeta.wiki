@@ -20,8 +20,8 @@ suite:
   and gates the whole set by exit code. Needs the `[solvers]` extra
   (DEVSIM / NGSolve / gmsh); budget tens of minutes.
 
-The flagship end-to-end run is [`examples/park_2021.py`](https://github.com/travaj24/DynaMeta/blob/main/examples/park_2021.py)
-— the validated Park 2021 ITO modulator (see [[Tutorial The Park 2021 Modulator]]).
+The end-to-end run is the reference gated-ITO modulator (`validation/_reference_device.py`, exercised by the validation suite)
+— the validated reference ITO modulator.
 
 ## The oracle, by stage
 
@@ -44,7 +44,7 @@ The flagship end-to-end run is [`examples/park_2021.py`](https://github.com/trav
 
 | What | Oracle | File |
 |---|---|---|
-| ITO Drude fit | Park 2021 Fig. S2 complex-permittivity data | (`fit_drude_params`) |
+| ITO Drude fit | representative near-IR complex-permittivity data | (`fit_drude_params`) |
 | Pockels phase modulator | analytic half-wave voltage $V_\pi L$ | `pockels_phase_modulator.py` |
 | QCSE small-field shift | infinite-well 2nd-order Stark coefficient | `qcse_electroabsorption.py` |
 | Magneto-optic | circular-eigenmode Faraday rotation; FEM R/T within ~2 % | `magneto_optic_faraday.py` |
@@ -113,4 +113,3 @@ competing-risks + Weibull order statistics for the MTTF aggregation. See
 
 - [[Status and Roadmap]] — the version, what is shipped, and the forward plan.
 - [[Theory and Conventions]] — the convention rules these validations enforce.
-- [[Tutorial The Park 2021 Modulator]] — the validated end-to-end device.

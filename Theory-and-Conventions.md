@@ -122,7 +122,7 @@ Material("HfO2", ConstantOptical(4.0 + 0j), eps_static_dc=18.0)   # optical 4, D
 ```
 
 If you leave `eps_static_dc` unset on a gate oxide, Stage 1 falls back to the
-optical value and prints a loud warning — for the Park stack that single mistake
+optical value and prints a loud warning — for a high-k gate stack that single mistake
 under-predicts the accumulation by **~4×**. The full measured-vs-DFPT story, and
 the `DielectricDB` that sources these values with provenance, is in
 [[Physics II Semiconductor Electrostatics]] and `docs/dielectrics.md`.
@@ -141,7 +141,7 @@ perfectly parabolic band.
 | **Optical (conductivity) mass** | `DrudeOptical.m_opt_kg` / `KaneOpticalMass` | The plasma frequency $\omega_p^2 = nq^2/(\varepsilon_0 m_\text{opt})$ in Stage 2/3 | $m_\text{opt}$ |
 | **DC conductivity mass** | `ScatteringModel.m_cond_kg` | The mobility in the τ → μ link | $m_\text{cond}$ |
 
-The Park ITO model, for example, uses a Kane non-parabolic DOS mass
+The reference ITO model, for example, uses a Kane non-parabolic DOS mass
 ($m^*_\text{dos}(n)$, heavier) for Stage 1 and a lighter constant optical mass
 ($0.225\,m_e$) for the Drude response. See [[Physics V The Drude Bridge]].
 

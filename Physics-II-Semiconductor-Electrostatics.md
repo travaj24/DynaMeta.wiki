@@ -154,7 +154,7 @@ Fermi level climbs into the flatter part of the band:
 $$m^*_\text{dos}(n) = m_0\sqrt{1 + 2\alpha_\text{eV}\, E_F(n)/q}, \qquad E_F(n) = \frac{\hbar^2 (3\pi^2 n)^{2/3}}{2 m_0}.$$
 
 You supply this as a callable `dos_mass_kg_of_n_m3` on the `TransportModel`. The
-Park example uses $m_0 = 0.27\,m_e$, $\alpha = 0.5$ eV⁻¹; the heavier
+reference ITO model uses $m_0 = 0.27\,m_e$, $\alpha = 0.5$ eV⁻¹; the heavier
 density-dependent DOS mass (Stage 1) sits alongside the lighter constant optical
 mass $0.225\,m_e$ (Stage 2). Using one where the other belongs is a silent error.
 
@@ -168,7 +168,7 @@ $C_\text{gate} = \varepsilon_0 / \sum_i d_i/\varepsilon_i^\text{DC}$. The DC
 permittivities of the oxides therefore set the modulation strength directly.
 
 DynaMeta is opinionated about these values because the literature is a trap. For
-the Park HfO₂/Al₂O₃ stack:
+a representative HfO₂/Al₂O₃ gate stack:
 
 | Material | DFPT database (live) | Measured ALD film | Value used | Why |
 |---|---|---|---|---|
@@ -252,7 +252,7 @@ throughout:
   fit against numerically integrated $\mathcal{F}_{1/2}/\mathcal{F}_{-1/2}$.
 
 References: Aymerich-Humet (1983) for the F₁ᐟ₂ approximation; the
-`DEVSIM_Fermi_bug` note for the replacement rationale; Park 2021 (Methods) for the
+`DEVSIM_Fermi_bug` note for the replacement rationale; representative ITO data for the
 ITO background density.
 
 ---

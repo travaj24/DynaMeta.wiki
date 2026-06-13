@@ -3,7 +3,7 @@
 **Current version: v0.4.0.** The library has a stable clean-break API: the
 `OpticalModel` / `TransportModel` materials split, the declarative `UnitCell` +
 `Stack` (`Layer` = background + `Inclusion`s) + `Electrode` geometry, and
-`run_pipeline`. The [Park 2021 reference design](https://github.com/travaj24/DynaMeta/blob/main/examples/park_2021.py)
+`run_pipeline`. The reference gated-ITO modulator (the `validation/_reference_device.py` fixture)
 is the validated end-to-end run. The library continues to evolve; this page is the
 running status and the forward plan.
 

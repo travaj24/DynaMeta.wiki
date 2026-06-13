@@ -50,7 +50,7 @@ Each symbol is a physical knob:
 
 The interface is `DrudeOptical(eps_inf, m_opt_kg, gamma_rad_s)`; the mass and
 damping can be callables of $n$, and `fit_drude_params(...)` least-squares-fits the
-three constants to measured complex-permittivity samples (the Park ITO fit:
+three constants to measured complex-permittivity samples (representative ITO fit:
 $\varepsilon_\infty \approx 4.25$, $m^*/m_e \approx 0.225$,
 $\gamma \approx 1.1\times10^{14}$ rad/s).
 
@@ -193,7 +193,7 @@ consumes.
 
 ## 7. Validation
 
-- **Drude fit.** `fit_drude_params` is validated against the Park 2021 Fig. S2
+- **Drude fit.** `fit_drude_params` is validated against representative near-IR
   ITO complex-permittivity data.
 - **ENZ crossing.** The reliability `enz_wavelength_m` helper finds the ENZ
   wavelength by `brentq` root-finding on the *actual* `DrudeOptical` model, used as
@@ -201,7 +201,7 @@ consumes.
   [[Physics XV Reliability Physics]]).
 - **Lift symmetry.** The separable lift's preconditions (square cell, single-sign
   deviation) are enforced and tested; the bridge's coverage check is exercised on
-  the validated Park mesh.
+  the validated reference mesh.
 - **Bring-your-own.** `examples/byo_carrier_solver.py` injects an analytic
   Thomas-Fermi accumulation layer and confirms it drives the Drude ε through ENZ
   with no DEVSIM — a direct test of the bridge in isolation.
