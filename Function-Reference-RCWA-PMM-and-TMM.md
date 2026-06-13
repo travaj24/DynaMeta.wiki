@@ -530,67 +530,7 @@ Both cases are handled explicitly here.
 from dynameta.optics.lumenairy_bridge.translate import CallableOptical
 
 class CallableOptical:
-    def __init__(self, eps_of_wl: Callable[[float], complex]): ...
-    def eps(self, lambda_m: float, *, n_m3=None) -> complex: ...
-```
-
-`OpticalModel` adapter around a `wavelength → permittivity` callable (the Lumenairy
-dispersive-spec shape).  Satisfies DynaMeta's `OpticalModel` duck type:
-`eps(lambda_m, n_m3=None) → complex`.  `n_m3` is accepted for compatibility but ignored
-(density-independent).
-
----
-
-### `optical_model_to_lumenairy_eps`
-
-```python
-from dynameta.optics.lumenairy_bridge.translate import optical_model_to_lumenairy_eps
-
-def optical_model_to_lumenairy_eps(
-    model,
-    *,
-    n_m3: Optional[float] = None,
-) -> Callable[[float], complex]:
-```
-
-A DynaMeta `OpticalModel` (or `Material`) as a Lumenairy dispersive spec — a
-`wavelength → permittivity` callable accepted by every `RCWAStack` layer slot.
-
-For free-carrier models (`DrudeOptical`), pass `n_m3` explicitly (raises otherwise,
-same contract as `model.eps` itself).
-
-For Lumenairy **region-index** slots (`n_superstrate` / `n_substrate`), take the square
-root: `lambda wl: np.sqrt(fn(wl))` — region media are indices, not permittivities.
-
----
-
-### `lumenairy_eps_to_optical_model`
-
-```python
-from dynameta.optics.lumenairy_bridge.translate import lumenairy_eps_to_optical_model
-
-def lumenairy_eps_to_optical_model(spec) -> object:
-```
-
-A Lumenairy layer **permittivity** spec (complex scalar or `wl → eps` callable) as a
-DynaMeta `OpticalModel` (`ConstantOptical` / `CallableOptical`).
-
-A `lumenairy.Material` instance is a `wl → eps` callable (`__call__` returns `(n+ik)²`),
-so it passes through the callable branch unchanged — but it raises outside its tabulated
-wavelength range (no extrapolation), which the resulting model inherits.
-
----
-
-### `rcwa_stack_to_design`
-
-```python
-from dynameta.optics.lumenairy_bridge.translate import rcwa_stack_to_design
-
-def rcwa_stack_to_design(
-    stack,                              # lumenairy RCWAStack
-    *,
-    name: str = "lumenairy_import",
-    layer_names: Optional[List[str]] = None,
+    def __init__(self, eps_of_wl: Callable[[float], complex]): ... def eps(self, lambda_m: float, *, n_m3=None) -> complex: ... ``` `OpticalModel` adapter around a `wavelength → permittivity` callable (the Lumenairy dispersive-spec shape). Satisfies DynaMeta's `OpticalModel` duck type: `eps(lambda_m, n_m3=None) → complex`. `n_m3` is accepted for compatibility but ignored (density-independent). --- ### `optical_model_to_lumenairy_eps` ```python from dynameta.optics.lumenairy_bridge.translate import optical_model_to_lumenairy_eps def optical_model_to_lumenairy_eps( model, *, n_m3: Optional[float] = None, ) -> Callable[[float], complex]: ``` A DynaMeta `OpticalModel` (or `Material`) as a Lumenairy dispersive spec — a `wavelength → permittivity` callable accepted by every `RCWAStack` layer slot. For free-carrier models (`DrudeOptical`), pass `n_m3` explicitly (raises otherwise, same contract as `model.eps` itself). For Lumenairy **region-index** slots (`n_superstrate` / `n_substrate`), take the square root: `lambda wl: np.sqrt(fn(wl))` — region media are indices, not permittivities. --- ### `lumenairy_eps_to_optical_model` ```python from dynameta.optics.lumenairy_bridge.translate import lumenairy_eps_to_optical_model def lumenairy_eps_to_optical_model(spec) -> object: ``` A Lumenairy layer **permittivity** spec (complex scalar or `wl → eps` callable) as a DynaMeta `OpticalModel` (`ConstantOptical` / `CallableOptical`). A `lumenairy.Material` instance is a `wl → eps` callable (`__call__` returns `(n+ik)²`), so it passes through the callable branch unchanged — but it raises outside its tabulated wavelength range (no extrapolation), which the resulting model inherits. --- ### `rcwa_stack_to_design` ```python from dynameta.optics.lumenairy_bridge.translate import rcwa_stack_to_design def rcwa_stack_to_design( stack, # lumenairy RCWAStack *, name: str = "lumenairy_import", layer_names: Optional[List[str]] = None,
     polarization: str = "y",
 ) -> Design:
 ```

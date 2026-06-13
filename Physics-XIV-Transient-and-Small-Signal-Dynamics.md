@@ -96,7 +96,7 @@ state at each carrier snapshot, valid because the carrier dynamics ($\tau\sim$
 10–100 ps) are far slower than the optical settling (~10 fs). An optional
 `drude_of_t(t)` callback supplies a per-instant material model — for example a
 carrier-heating coupling where the hot-electron temperature (from the
-[[Physics X Thermal and Electro-Thermal Physics|two-temperature model]]) raises the
+[two-temperature model](Physics-X-Thermal-and-Electro-Thermal-Physics)) raises the
 effective mass and damping, producing a self-induced ENZ nonlinearity. The returned
 front-ITO permittivity trajectory $\varepsilon_\text{front}(t)$ tracks the ENZ
 crossing directly (it starts with $\mathrm{Re}(\varepsilon) > 1$ and ends with

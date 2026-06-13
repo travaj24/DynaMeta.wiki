@@ -12,7 +12,7 @@ pulse, and a single run yields the entire spectrum at once. FDTD is DynaMeta's t
 for broadband response, for dispersive and *nonlinear* media (Kerr, second-harmonic
 generation, Raman, optical gain), for magneto-optic Faraday rotation, and — through
 its JAX backend — for the differentiable forward model that
-[[Physics XIII Inverse Design and Topology Optimization|inverse design]] needs.
+[inverse design](Physics-XIII-Inverse-Design-and-Topology-Optimization) needs.
 
 The simple idea: **lay the electric and magnetic fields on interleaved grids,
 update each from the curl of the other in tiny time steps (leapfrog), kick the

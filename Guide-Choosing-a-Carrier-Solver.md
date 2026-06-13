@@ -6,8 +6,7 @@ that Stage 2 turns into permittivity. There are four ways to run Stage 1. This
 guide explains what each one does, when to use it, and the practical things that
 go wrong.
 
-> **Background physics.** Before reading further you may want [[Physics II
-> Semiconductor Electrostatics]] (Fermi-Dirac statistics, Poisson, gate
+> **Background physics.** Before reading further you may want [[Physics II Semiconductor Electrostatics]] (Fermi-Dirac statistics, Poisson, gate
 > capacitance), [[Physics III Drift-Diffusion Transport]] (Scharfetter-Gummel,
 > Newton vs Gummel, bipolar SRH), and [[Physics IV Quantum Carrier Models]]
 > (sub-band quantisation, the dead layer, density-gradient). The sign conventions

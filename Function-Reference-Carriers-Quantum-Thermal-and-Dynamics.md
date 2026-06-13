@@ -1,7 +1,7 @@
 # Function Reference — Carriers (Quantum, Thermal & Dynamics)
 
 This page covers the quantum, thermal, and dynamics carrier-physics modules under
-`dynameta/carriers/`. It is the companion to the [[Function Reference — Carriers (Drift-Diffusion)]]
+`dynameta/carriers/`. It is the companion to the [[Function Reference Carriers DC and Transport]]
 page and shares the same import namespace. The functions here are pure-Python/NumPy/SciPy/NGSolve
 (no DEVSIM) unless noted.
 
@@ -776,23 +776,7 @@ electrothermal_extra_fields(
     *,
     period_x_m: float,
     period_y_m: float,
-    voltage_of_bias: Callable[[object], float],
-    optical_region: str,
-    T_sink_K: float = 300.0,
-    flux_W_m2: float = 0.0,
-    **picard_kw,
-) -> Callable[[object], dict]
-```
-
-Builds an `extra_fields` closure `fn(bias_point) → {"T": <mean T of optical_region>}` for
-`pipeline.run_pipeline` / `core.bridge.assemble_eps`. Pairs with a `ThermoOpticModel`.
-
----
-
-## Carrier Heating / Two-Temperature
-
-**Module:** `dynameta.carriers.carrier_heating`  
-**Theory:** [[Physics X Thermal and Electro-Thermal Physics]]
+    voltage_of_bias: Callable[[object], float], optical_region: str, T_sink_K: float = 300.0, flux_W_m2: float = 0.0, **picard_kw, ) -> Callable[[object], dict] ``` Builds an `extra_fields` closure `fn(bias_point) → {"T": <mean T of optical_region>}` for `pipeline.run_pipeline` / `core.bridge.assemble_eps`. Pairs with a `ThermoOpticModel`. --- ## Carrier Heating / Two-Temperature **Module:** `dynameta.carriers.carrier_heating` **Theory:** [[Physics X Thermal and Electro-Thermal Physics]]
 
 The two-temperature model (TTM) for ultrafast carrier heating in ENZ films: absorbed optical power
 heats the electron gas, the hot electrons shift the Drude mass via Kane nonparabolicity, and the
@@ -1366,85 +1350,7 @@ class LCDynamicsResult:
 ```python
 simulate(
     t_eval,
-    V_func: Callable[[float], float],
-    theta0_rad: Optional[np.ndarray] = None,
-    *,
-    method: str = "BDF",
-    rtol: float = 1e-6,
-    atol: float = 1e-9,
-    fit_ton_s: Optional[float] = None,
-    max_step_to_eval: bool = False,
-) -> LCDynamicsResult
-```
-
-Evolves θ(z,t) under drive `V_func(t)`. `fit_ton_s` triggers computation of 10-90 rise and 90-10
-decay switching times.
-
-#### `.simulate_pulse`
-
-```python
-simulate_pulse(
-    V0: float,
-    Ton: float,
-    T_end: float,
-    *,
-    n_t: int = 400,
-    waveform: str = "step",
-    tau_rc: float = 0.0,
-    method: str = "BDF",
-    rtol: float = 1e-6,
-    atol: float = 1e-9,
-) -> LCDynamicsResult
-```
-
-Convenience: one on/off pulse (step or RC-smoothed) from a fresh planar start, with rise/decay
-metrics.
-
-#### Drive-waveform helpers
-
-```python
-v_step(t, V0, Ton) -> float             # ideal step pulse
-v_rc_mirrored(t, V0, Ton, tau_rc) -> float  # first-order RC rise/fall
-make_three_stage_voltage_func(V_turn, V_max, V_decay, T_turn, T_max,
-                              waveform="step", tau_rc=0.0) -> Callable
-```
-
-#### Switching-metric helpers
-
-```python
-crossing_time(t, y, level, direction) -> float   # first crossing by linear interpolation
-step_rise_10_90(t, y, Ton) -> float               # 10-90 rise time on the ON segment
-step_decay_90_10(t, y, Ton, *, min_swing=1e-3, on_swing_frac=0.1) -> float  # 90-10 decay time
-```
-
----
-
-### 2-D Director (`lc_director_2d`)
-
-**Module:** `dynameta.carriers.lc_director_2d`
-
-```python
-@dataclass
-class LC2DResult:
-    x_m: np.ndarray                  # (nx,)
-    z_m: np.ndarray                  # (nz,)
-    theta_field_rad: np.ndarray      # (nx, nz) field-axis tilt
-    Ex: np.ndarray                   # (nx, nz) lateral field
-    Ez: np.ndarray                   # (nx, nz) normal field
-    V: np.ndarray                    # (nx, nz) electrostatic potential
-    n_eff_of_x: np.ndarray           # (nx,) per-column OPL n_eff
-    theta_b_rad: float
-    iters: int; residual: float
-    x_boundary: str; success: bool; message: str
-```
-
-```python
-director_profile_2d(
-    *,
-    K: float,                                     # 1-constant Frank elastic [N]
-    eps_para: float,
-    eps_perp: float,
-    V_top: Union[float, np.ndarray, Callable[[np.ndarray], np.ndarray]],
+    V_func: Callable[[float], float], theta0_rad: Optional[np.ndarray] = None, *, method: str = "BDF", rtol: float = 1e-6, atol: float = 1e-9, fit_ton_s: Optional[float] = None, max_step_to_eval: bool = False, ) -> LCDynamicsResult ``` Evolves θ(z,t) under drive `V_func(t)`. `fit_ton_s` triggers computation of 10-90 rise and 90-10 decay switching times. #### `.simulate_pulse` ```python simulate_pulse( V0: float, Ton: float, T_end: float, *, n_t: int = 400, waveform: str = "step", tau_rc: float = 0.0, method: str = "BDF", rtol: float = 1e-6, atol: float = 1e-9, ) -> LCDynamicsResult ``` Convenience: one on/off pulse (step or RC-smoothed) from a fresh planar start, with rise/decay metrics. #### Drive-waveform helpers ```python v_step(t, V0, Ton) -> float # ideal step pulse v_rc_mirrored(t, V0, Ton, tau_rc) -> float # first-order RC rise/fall make_three_stage_voltage_func(V_turn, V_max, V_decay, T_turn, T_max, waveform="step", tau_rc=0.0) -> Callable ``` #### Switching-metric helpers ```python crossing_time(t, y, level, direction) -> float # first crossing by linear interpolation step_rise_10_90(t, y, Ton) -> float # 10-90 rise time on the ON segment step_decay_90_10(t, y, Ton, *, min_swing=1e-3, on_swing_frac=0.1) -> float # 90-10 decay time ``` --- ### 2-D Director (`lc_director_2d`) **Module:** `dynameta.carriers.lc_director_2d` ```python @dataclass class LC2DResult: x_m: np.ndarray # (nx,) z_m: np.ndarray # (nz,) theta_field_rad: np.ndarray # (nx, nz) field-axis tilt Ex: np.ndarray # (nx, nz) lateral field Ez: np.ndarray # (nx, nz) normal field V: np.ndarray # (nx, nz) electrostatic potential n_eff_of_x: np.ndarray # (nx,) per-column OPL n_eff theta_b_rad: float iters: int; residual: float x_boundary: str; success: bool; message: str ``` ```python director_profile_2d( *, K: float, # 1-constant Frank elastic [N] eps_para: float, eps_perp: float, V_top: Union[float, np.ndarray, Callable[[np.ndarray], np.ndarray]],
     d_planar: float,
     Lx_m: float,
     nx: int = 49,

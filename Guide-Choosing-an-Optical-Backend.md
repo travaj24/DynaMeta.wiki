@@ -241,8 +241,7 @@ DynaMeta's exclusive backend for:
 - **Optical gain** — the clamped-inversion gain line driven by four-level rate
   equations (see [[Physics XII Optical Gain and Lasing]]).
 - **JAX autodiff** — the JAX backend (XLA) provides a fully differentiable forward
-  model for inverse design (see [[Physics XIII Inverse Design and Topology
-  Optimization]] and [[Guide GPU and JAX Acceleration]]).
+  model for inverse design (see [[Physics XIII Inverse Design and Topology Optimization]] and [[Guide GPU and JAX Acceleration]]).
 
 Four interchangeable backends are dispatched automatically: `numpy` (reference),
 `numba` (fast CPU, ~500–1900 Mcell/s), `cupy` (NVIDIA GPU), `jax` (XLA +

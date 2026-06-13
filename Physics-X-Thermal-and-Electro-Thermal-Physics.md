@@ -87,7 +87,7 @@ FEM (`solve_thermal_twotemp_fem`) agree in the insulated limit — the validatio
 seam. This is the engine of the ENZ optical nonlinearity: hot electrons (via
 `carrier_heating.py`) raise the band-averaged optical mass (Sommerfeld expansion)
 and the phonon damping, pushing the Drude permittivity through ENZ — a self-induced
-modulation fed back into the [[Physics XIV Transient and Small-Signal Dynamics|transient optics]].
+modulation fed back into the [transient optics](Physics-XIV-Transient-and-Small-Signal-Dynamics).
 
 ---
 

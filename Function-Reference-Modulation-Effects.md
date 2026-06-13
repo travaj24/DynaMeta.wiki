@@ -139,8 +139,7 @@ evaluation index (O(h²), no explicit pole handling).
 
 Returns: `ndarray` dn (dimensionless), same shape.  Pure NumPy; not JAX-traceable.
 
-Used internally by `ElectroAbsorptionModel` and `BursteinMossEdge`.  See [[Physics IX Modulation
-Mechanisms]] for the KK sign convention and grid-coverage requirements.
+Used internally by `ElectroAbsorptionModel` and `BursteinMossEdge`.  See [[Physics IX Modulation Mechanisms]] for the KK sign convention and grid-coverage requirements.
 
 ---
 
@@ -433,8 +432,7 @@ Reduces to a scalar Drude × I when fewer than two sub-bands are occupied.
 Returns: `(3, 3)` tensor (uniform slab response; z-graded eps_zz is a documented follow-on).
 Pure NumPy.
 
-See [[Physics IV Quantum Carrier Models]] §Intersubband transitions and [[Physics IX Modulation
-Mechanisms]].
+See [[Physics IV Quantum Carrier Models]] §Intersubband transitions and [[Physics IX Modulation Mechanisms]].
 
 ---
 
@@ -598,9 +596,7 @@ class MagnetoOpticModel:
 ```
 
 ```
-ε = [[ ε_r,   ig,   0  ],
-     [ −ig,  ε_r,   0  ],
-     [  0,    0,   ε_r ]]
+ε = [[ε_r, ig, 0 ], [ −ig, ε_r, 0 ], [ 0, 0, ε_r]]
 ```
 
 The two normal modes for z-propagation are circular polarisations with indices
@@ -623,8 +619,7 @@ history).
 
 Returns: `(..., 3, 3)` tensor.
 
-See [[Physics XI Liquid-Crystal and Magnetization Dynamics]] §Faraday effect and [[Physics IX
-Modulation Mechanisms]].
+See [[Physics XI Liquid-Crystal and Magnetization Dynamics]] §Faraday effect and [[Physics IX Modulation Mechanisms]].
 
 ---
 
@@ -643,9 +638,7 @@ With the gyration vector **g** = g_s **m**:
 
 ```
 ε_ij = ε_r δ_ij + i ε_ijk g_k
-=>  [[ ε_r,  +igz,  −igy],
-     [ −igz,  ε_r,  +igx],
-     [ +igy,  −igx,  ε_r]]
+=>  [[ε_r, +igz, −igy], [ −igz, ε_r, +igx], [ +igy, −igx, ε_r]]
 ```
 
 Hermitian (lossless) for real g_s and real **m**.  Rotation-equivariant: `ε(R m) = R ε(m) Rᵀ`.
@@ -660,8 +653,7 @@ LLG trajectory `m(t)` or a domain pattern); builds trailing `(..., 3, 3)` axes.
 
 Returns: `(..., 3, 3)` tensor.
 
-See [[Physics XI Liquid-Crystal and Magnetization Dynamics]] §LLG dynamics and [[Physics IX
-Modulation Mechanisms]].
+See [[Physics XI Liquid-Crystal and Magnetization Dynamics]] §LLG dynamics and [[Physics IX Modulation Mechanisms]].
 
 ---
 

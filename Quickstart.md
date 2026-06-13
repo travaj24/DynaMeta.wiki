@@ -86,7 +86,7 @@ for r in rows:
 Every `SweepRow` carries `bias_label`, `lambda_nm`, and an `OpticalResult`
 exposing `r` (complex reflection), `R`, `phase_deg`, and — when a substrate
 transmission channel is solved — `t`, `T`, `A`. See
-[[Function Reference Optical FEM and Layered Solvers|the OpticalResult reference]].
+[the OpticalResult reference](Function-Reference-Optical-FEM-and-Layered-Solvers).
 
 ## Post-process the spectra
 

@@ -3,7 +3,7 @@
 Complete index of the public API of `dynameta`. Modules with deep API surfaces
 have their own detail pages, linked below and grouped by the stage of the workflow
 they belong to. For the *physics* behind each module, follow the
-[[Physics I The Tunable Metasurface Modulator|Physics chapters]]; this reference is
+[Physics chapters](Physics-I-The-Tunable-Metasurface-Modulator); this reference is
 the "what are the arguments" companion.
 
 > **Conventions in one line:** `exp(-i ω t)` (so **Im(ε) > 0 = loss**, Im(ε) < 0 =

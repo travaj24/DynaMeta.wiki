@@ -69,7 +69,7 @@ identity $B(x)+x = B(-x)$) for numerical stability.
 ### 2.1 The degeneracy enhancement, again
 
 For a degenerate gas the diffusion is enhanced by the generalized-Einstein factor
-$g$ of [[Physics II Semiconductor Electrostatics#6-the-generalized-einstein-relation-a-degeneracy-correction-you-will-meet-again|Physics II §6]].
+$g$ of [Physics II §6](Physics-II-Semiconductor-Electrostatics#6-the-generalized-einstein-relation-a-degeneracy-correction-you-will-meet-again).
 Scharfetter-Gummel incorporates it by scaling the Bernoulli argument and the
 current:
 

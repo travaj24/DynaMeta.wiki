@@ -26,7 +26,7 @@ cell = UnitCell(period_x_m=400e-9, period_y_m=300e-9)   # rectangular
 The cell spans `[0, period_x] × [0, period_y]` with origin at (0, 0); the centre
 is `(period_x/2, period_y/2)`. `cell.lattice_symmetry()` returns `"c4v"` for a
 square cell, `"c2v"` for a rectangle — this symmetry gates the choice of
-[[Physics V The Drude Bridge|carrier-field lift]].
+[carrier-field lift](Physics-V-The-Drude-Bridge).
 
 ---
 

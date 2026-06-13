@@ -476,23 +476,7 @@ Returns T(t) [K] on the supplied time grid.
 def stack_absorbed_of_T(
     build_stack_at_T,   # callable build_stack_at_T(T_K) -> LayeredStack
     lambda_m: float,    # wavelength [m]
-) -> Callable[[float], float]:
-```
-
-Helper: constructs `absorbed_of_T(T)` from the actual coherent TMM
-(`layered_rta`), so ITO Drude damping at `MatthiessenGamma(T)` is handled exactly.
-
----
-
-## Fatigue — Thermal-cycling fatigue from CTE mismatch
-
-**Module:** `dynameta.reliability.fatigue`   **REL6**
-
-Cyclic ΔT strains CTE-mismatched film stacks.  Ductile metals follow Coffin-Manson;
-brittle films (ITO, gate oxide) follow a Weibull fracture model.  The two regimes must
-not be conflated.
-
-See [[Physics XV Reliability Physics]] § Fatigue, [[Guide Reliability Analysis Workflow]].
+) -> Callable[[float], float]: ``` Helper: constructs `absorbed_of_T(T)` from the actual coherent TMM (`layered_rta`), so ITO Drude damping at `MatthiessenGamma(T)` is handled exactly. --- ## Fatigue — Thermal-cycling fatigue from CTE mismatch **Module:** `dynameta.reliability.fatigue` **REL6** Cyclic ΔT strains CTE-mismatched film stacks. Ductile metals follow Coffin-Manson; brittle films (ITO, gate oxide) follow a Weibull fracture model. The two regimes must not be conflated. See [[Physics XV Reliability Physics]] § Fatigue, [[Guide Reliability Analysis Workflow]].
 
 ### `MechanicalProps` dataclass
 
@@ -988,42 +972,7 @@ FEM) map and on a slab/layer count mismatch (e.g. graded `n_slices` stacks).
 
 ```python
 def cw_damage_threshold_from_stack(
-    build_stack_at_T: Callable[[float], object],  # T_K -> LayeredStack
-    lambda_m: float,       # operating wavelength [m]
-    node: ThermalNode,
-    *,
-    T_max_K: float = 2000.0,
-) -> float:
-```
-
-Critical CW irradiance [W/m²] (thermal-runaway bifurcation) of a temperature-dependent
-stack: `build_stack_at_T(T_K)` → `LayeredStack` (e.g. ITO Drude damping at
-`MatthiessenGamma(T)`).  Composed REL5 workflow — absorption from the stack, then the
-runaway bisection.
-
-### `oxide_stress_from_electrothermal`
-
-Re-exported from `dynameta.reliability.tddb`; see the TDDB section above.
-
-### `tddb_tbd_from_electrothermal`
-
-```python
-def tddb_tbd_from_electrothermal(
-    et_result,
-    oxide_layer_name: str,
-    params: TddbParams,   # anchor with TddbParams.calibrated() first
-) -> float:
-```
-
-Time-to-breakdown [s] of the named oxide layer under the converged electro-thermal
-stress: `(|mean E_z|, mean T)` of that layer via `oxide_stress_from_electrothermal`,
-fed into `params.tbd_s` (E-model).
-
----
-
-## See also
-
-- [[Physics XV Reliability Physics]] — derivations and literature sources for all
+    build_stack_at_T: Callable[[float], object], # T_K -> LayeredStack lambda_m: float, # operating wavelength [m] node: ThermalNode, *, T_max_K: float = 2000.0, ) -> float: ``` Critical CW irradiance [W/m²] (thermal-runaway bifurcation) of a temperature-dependent stack: `build_stack_at_T(T_K)` → `LayeredStack` (e.g. ITO Drude damping at `MatthiessenGamma(T)`). Composed REL5 workflow — absorption from the stack, then the runaway bisection. ### `oxide_stress_from_electrothermal` Re-exported from `dynameta.reliability.tddb`; see the TDDB section above. ### `tddb_tbd_from_electrothermal` ```python def tddb_tbd_from_electrothermal( et_result, oxide_layer_name: str, params: TddbParams, # anchor with TddbParams.calibrated() first ) -> float: ``` Time-to-breakdown [s] of the named oxide layer under the converged electro-thermal stress: `(|mean E_z|, mean T)` of that layer via `oxide_stress_from_electrothermal`, fed into `params.tbd_s` (E-model). --- ## See also - [[Physics XV Reliability Physics]] — derivations and literature sources for all
   models in this reference
 - [[Guide Reliability Analysis Workflow]] — end-to-end worked example: pulling stress
   from a simulation result, anchoring calibration constants, and combining per-mechanism

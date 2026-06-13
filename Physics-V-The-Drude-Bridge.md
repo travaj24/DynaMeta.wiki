@@ -45,7 +45,7 @@ Each symbol is a physical knob:
   `DrudeOptical.eps` raises on negative damping, because that would be gain.
 - $m_\text{opt}$ — the **optical (conductivity) effective mass**, distinct from the
   DOS mass of [[Physics II Semiconductor Electrostatics]]. This is one of the
-  [[Theory and Conventions#5-the-three-effective-masses|three masses]] and using
+  [three masses](Theory-and-Conventions#5-the-three-effective-masses) and using
   the wrong one is a silent error.
 
 The interface is `DrudeOptical(eps_inf, m_opt_kg, gamma_rad_s)`; the mass and

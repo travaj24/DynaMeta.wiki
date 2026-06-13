@@ -146,8 +146,7 @@ an effective mass:
 
 $$N_c = 2\left(\frac{m^*_\text{dos}\, k_B T}{2\pi \hbar^2}\right)^{3/2} \quad [\text{m}^{-3}].$$
 
-This is the **DOS mass** — one of the [[Theory and Conventions#5-the-three-effective-masses|three
-distinct effective masses]] in a nonparabolic conductor, and *not* the optical
+This is the **DOS mass** — one of the [three distinct effective masses](Theory-and-Conventions#5-the-three-effective-masses) in a nonparabolic conductor, and *not* the optical
 mass that sets the Drude plasma frequency. In ITO the conduction band curves away
 from parabolic (Kane nonparabolicity), so the DOS mass *rises with density* as the
 Fermi level climbs into the flatter part of the band:

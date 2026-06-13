@@ -192,7 +192,7 @@ The optical solvers take incidence parameters on `OpticalSpec`:
 - `incidence_angle_deg` (polar θ) and `azimuth_deg` (conical φ). Oblique
   incidence requires a **vacuum superstrate** (`n_super = 1`) and is capped at
   |θ| ≤ 60°; the fixed-α PML is angle-aware only up to ~30–45° (see
-  [[Guide Oblique and Incidence|Guide Oblique and Conical Incidence]] and
+  [Guide Oblique and Incidence](Guide-Oblique-and-Conical-Incidence) and
   [[Physics VI Optical Finite-Element Maxwell]]).
 
 The in-plane Bloch wavevector for the periodic cell is set from the vacuum

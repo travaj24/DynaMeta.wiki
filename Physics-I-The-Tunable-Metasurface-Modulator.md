@@ -46,7 +46,7 @@ DynaMeta exists to chain those problems correctly.
 ## 2. The three sub-problems
 
 Take the canonical device — the Park 2021 ITO nanopatch reflector of the
-[[Tutorial The Park 2021 Modulator|tutorial]] — and ask what determines its
+[tutorial](Tutorial-The-Park-2021-Modulator) — and ask what determines its
 reflectance at 1550 nm under +2 V. Three independent physics problems hide in
 that one number.
 

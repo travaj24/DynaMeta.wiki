@@ -57,7 +57,7 @@ pip install -e ".[solvers,io,plot,materials-db,dev]"
 
 ## Optional acceleration backends (FDTD)
 
-The [[Physics VII The FDTD Engine|FDTD engine]] dispatches across four backends.
+The [FDTD engine](Physics-VII-The-FDTD-Engine) dispatches across four backends.
 None are required; the NumPy path always works. Install only what your hardware
 supports:
 
@@ -66,7 +66,7 @@ supports:
 | `numpy` | (always present) | Reference; byte-exact oracle for the others |
 | `numba` | `pip install numba` | JIT CPU kernels, ~500–1900 Mcell/s |
 | `cupy` | `pip install cupy-cuda12x` (match your CUDA) | NVIDIA GPU, wins on large 3-D volumes |
-| `jax` | `pip install jax` | XLA + **autodiff** — required for [[Physics XIII Inverse Design and Topology Optimization|inverse design]] |
+| `jax` | `pip install jax` | XLA + **autodiff** — required for [inverse design](Physics-XIII-Inverse-Design-and-Topology-Optimization) |
 | `numba-cuda` | numba + CUDA toolkit | Fused cooperative GPU kernel |
 
 Check what is live at runtime:

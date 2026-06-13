@@ -536,5 +536,5 @@ Computes the coarse device point-group as the intersection of `unit_cell.lattice
 ## See also
 
 - [[The Declarative Data Model]] — narrative walkthrough of how `UnitCell`, `Stack`, `Layer`, `Inclusion`, `Electrode`, and `Design` fit together, and the design-philosophy rationale for derived roles
-- [[Function Reference — Materials]] — `MaterialRegistry`, `Material`, `DrudeParams`, dispersion models
-- [[Function Reference — Pipeline, Sweep, and Results]] — `run_pipeline`, `SweepSpec`, `DesignResult`, and the stage drivers that consume a `Design`
+- [[Function Reference Materials]] — `MaterialRegistry`, `Material`, `DrudeParams`, dispersion models
+- [[Function Reference Pipeline Sweep and Results]] — `run_pipeline`, `SweepSpec`, `DesignResult`, and the stage drivers that consume a `Design`

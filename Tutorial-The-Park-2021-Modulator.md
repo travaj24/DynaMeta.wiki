@@ -78,8 +78,7 @@ def ito_dos_mass(n_m3):
     return ITO_M_LOW * np.sqrt(1.0 + 2.0 * ITO_KANE_ALPHA * E_F / Q_E)
 ```
 
-Two of the [[Theory and Conventions#5-the-three-effective-masses|three effective
-masses]] appear already: `m_opt = 0.225 mₑ` (lighter, sets the Drude plasma
+Two of the [three effective masses](Theory-and-Conventions#5-the-three-effective-masses) appear already: `m_opt = 0.225 mₑ` (lighter, sets the Drude plasma
 frequency for the optics) and the heavier Kane `dos_mass` (sets the
 density-of-states and hence how the Fermi level fills under bias). Conflating
 them is a classic error.
@@ -140,7 +139,7 @@ The patch layer is the only patterned one: a 50 nm "air" background carrying a
 single 175 nm centred-square gold inclusion. Because the cell is square and the
 inclusion is centred and 4-fold symmetric, `design.device_symmetry()` returns
 `"c4v"` — which lets the bridge use the efficient
-[[Physics V The Drude Bridge|separable-xy carrier lift]].
+[separable-xy carrier lift](Physics-V-The-Drude-Bridge).
 
 ---
 

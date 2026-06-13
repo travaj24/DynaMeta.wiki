@@ -120,7 +120,7 @@ reg.add(Material("SiN",
 `TabulatedOptical` interpolates within the supplied range and raises on
 extrapolation — it will not silently return a boundary value outside your data.
 
-See [[The Declarative Data Model § 5]] and [[Function Reference Materials]] for
+See [The Declarative Data Model § 5](The-Declarative-Data-Model) and [[Function Reference Materials]] for
 the full `OpticalModel` family.
 
 ---
@@ -480,7 +480,7 @@ the primary figure of merit.
 ## 10. Advanced: bring-your-own carrier solver or optical geometry
 
 The three pipeline stages communicate through four `runtime_checkable` protocols
-(see [[Architecture Overview § 3]]). You can replace Stage 1 (the carrier
+(see [Architecture Overview § 3](Architecture-Overview)). You can replace Stage 1 (the carrier
 solver) or Stage 3 (the optical geometry and solver) independently.
 
 **Custom carrier solver.** Any object satisfying the `CarrierSolver` protocol

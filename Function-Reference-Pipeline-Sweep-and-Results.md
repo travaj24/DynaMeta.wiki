@@ -43,13 +43,7 @@ Runs the full `Design` + `Sweep` through three sequential stages and returns a f
 | `optical_builder` | `OpticalGeometryBuilder` or `None` | Override the default `LayeredOpticalBuilder`. Supply a stub that exposes only `alignment()` / `mesh_regions()` (with a no-op `build()`) to skip the NGSolve mesh build entirely. |
 | `optical_solver` | `Callable[..., OpticalResult]` or `None` | Replace the per-(bias, wavelength) FEM solve. Signature: `fn(design, geo, eps_by_region, lambda_m, n_super, n_sub) -> OpticalResult`. Pass `dynameta.optics.tmm_reference.make_layered_tmm_solver()` for a laterally-uniform stack. A future RCWA backend plugs in the same way. |
 | `n_to_eps` | `NToEpsMap` or `None` | The per-region response map. Default: `MaterialEpsMap(design.materials)` (reads `fields['n']` via the carrier/Drude path). Pass `EffectEpsMap(design.materials, effects={...})` to engage Pockels / Kerr / Franz-Keldysh / thermo-optic / QCSE / PCM / LC / magneto-optic effect models through the same bridge. |
-| `extra_fields` | `dict`, `Callable[[BiasPoint], dict]`, or `None` | The field bundle the effect models read alongside `'n'`. Keys: `'E'` (V/m, array), `'T'` (K, array), `'director_angle_rad'` (rad, scalar or array), `'crystalline_fraction'` (dimensionless 0–1), `'magnetization'` (dimensionless unit vector array). A static `dict` is reused at every bias; a **callable** `fn(bias_point) -> dict` is invoked per bias (the normal case when the applied field or temperature varies). Contract: a callable must return the **same key set** at every bias — a key that appears or disappears mid-sweep triggers a `RuntimeWarning`. `None` (default) leaves the carrier-only path byte-identical. |
-
-**Returns.** `List[SweepRow]` — one entry per (bias, wavelength) pair, in bias-first order. Pass directly to `SweepResults.from_rows()`.
-
-**Raises.** `ValueError` if `sweep` is empty (zero bias points or zero wavelengths).
-
-See also [[Architecture Overview]], [[Pluggable Seams]], [[The Declarative Data Model]].
+| `extra_fields` | `dict`, `Callable[[BiasPoint], dict]`, or `None` | The field bundle the effect models read alongside `'n'`. Keys: `'E'` (V/m, array), `'T'` (K, array), `'director_angle_rad'` (rad, scalar or array), `'crystalline_fraction'` (dimensionless 0–1), `'magnetization'` (dimensionless unit vector array). A static `dict` is reused at every bias; a **callable** `fn(bias_point) -> dict` is invoked per bias (the normal case when the applied field or temperature varies). Contract: a callable must return the **same key set** at every bias — a key that appears or disappears mid-sweep triggers a `RuntimeWarning`. `None` (default) leaves the carrier-only path byte-identical. | **Returns.** `List[SweepRow]` — one entry per (bias, wavelength) pair, in bias-first order. Pass directly to `SweepResults.from_rows()`. **Raises.** `ValueError` if `sweep` is empty (zero bias points or zero wavelengths). See also [[Architecture Overview]], [[Pluggable Seams]], [[The Declarative Data Model]].
 
 ---
 
@@ -322,78 +316,6 @@ Defined in `dynameta/drivers/state_glue.py`. Three factory functions that wrap v
 ```python
 def llg_extra_fields(
     macrospin: LLGMacrospin,
-    H_of_bias: Callable[[object], np.ndarray],
-    *,
-    t_settle_s: float,
-    m0: np.ndarray,
-    n_steps: int = 200,
-) -> Callable[[object], dict]:
-```
-
-Returns an `extra_fields` closure. At each bias, relaxes the macrospin under the static field `H_of_bias(bias_point)` (shape `(3,)`, units **A/m**) for `t_settle_s` seconds and emits the final unit magnetization.
-
-Emitted dict key: `{'m_vector': np.ndarray}` — shape `(3,)`, dimensionless unit vector. Consumed by `VectorMagnetoOpticModel`.
-
-| Parameter | Units | Description |
-|---|---|---|
-| `macrospin` | — | Configured `LLGMacrospin` instance (must have `alpha > 0`; raises `ValueError` otherwise). |
-| `H_of_bias` | A/m | Callable returning the applied field vector for a given `BiasPoint`. |
-| `t_settle_s` | s | Integration duration. Must cover the Gilbert relaxation time `~1/(α·ω_p)`. |
-| `m0` | — | Initial unit magnetization vector, shape `(3,)`. |
-| `n_steps` | — | Number of time-evaluation points (default 200; must be ≥ 5). |
-
-Raises `RuntimeError` if the trailing quarter of the trajectory deviates from the final value by more than 1e-3 (the spin has not settled); increase `t_settle_s` or `alpha`.
-
-### `pcm_extra_fields`
-
-```python
-def pcm_extra_fields(
-    switching: PCMSwitching,
-    pulse_of_bias: Callable[[object], tuple],
-    *,
-    x0: float = 0.0,
-) -> Callable[[object], dict]:
-```
-
-Returns an `extra_fields` closure. At each bias, integrates the JMAK crystallization kinetics through the thermal pulse `pulse_of_bias(bias_point) -> (t_s, T_K)` (equal-length 1-D arrays; `t_s` in **s**, `T_K` in **K**) starting from crystalline fraction `x0`, and emits the final fraction.
-
-Emitted dict key: `{'crystalline_fraction': float}` — dimensionless 0–1. Consumed by `PCMModel`.
-
-| Parameter | Units | Description |
-|---|---|---|
-| `switching` | — | Configured `PCMSwitching` instance (holds JMAK parameters and `T_melt`). |
-| `pulse_of_bias` | — | Callable returning `(t_s, T_K)` arrays for a given `BiasPoint`. |
-| `x0` | — | Initial crystalline fraction (default 0.0 = amorphous). Must be in [0, 1]. |
-
-Melt-quench (`T >= T_melt`) resets to amorphous inside the integrator. The emitted value is `x(t_end)`.
-
-### `lc_extra_fields`
-
-```python
-def lc_extra_fields(
-    V_of_bias: Callable[[object], float],
-    *,
-    reduce: str = "midplane",
-    **bvp_kwargs,
-) -> Callable[[object], dict]:
-```
-
-Returns an `extra_fields` closure. At each bias, solves the two-constant static director BVP at `V_app = V_of_bias(bias_point)` (**V**) and emits the plate-plane director angle.
-
-Emitted dict key: `{'director_angle_rad': float or np.ndarray}` — angle in **rad**, plate-plane convention. Consumed by `LiquidCrystalModel`. The BVP returns a field-axis tilt; the `π/2` plate-plane flip is applied exactly once inside the factory via `director_to_extra_fields`.
-
-| Parameter | Units | Description |
-|---|---|---|
-| `V_of_bias` | V | Callable returning the applied voltage for a given `BiasPoint`. |
-| `reduce` | — | `'midplane'` (default) — cell-centre angle, natural scalar for a thin film; `'mean'` — profile average; `'profile'` — full `(nz,)` gridded angle (caller responsible for aligning to the optics grid). |
-| `**bvp_kwargs` | various | Passed verbatim to `director_profile_bvp`: `K11`, `K33` (**N**), `eps_para`, `eps_perp` (dimensionless), `d_planar` (**m**) or `geo`, `anchoring`, `flexo`, etc. |
-
-Raises `RuntimeError` if the BVP does not converge (`result.success` is `False`) instead of silently clamping `n_eff`.
-
----
-
-## See also
-
-- [[Architecture Overview]] — the three-stage pipeline in context; bridge data flow diagram
+    H_of_bias: Callable[[object], np.ndarray], *, t_settle_s: float, m0: np.ndarray, n_steps: int = 200, ) -> Callable[[object], dict]: ``` Returns an `extra_fields` closure. At each bias, relaxes the macrospin under the static field `H_of_bias(bias_point)` (shape `(3,)`, units **A/m**) for `t_settle_s` seconds and emits the final unit magnetization. Emitted dict key: `{'m_vector': np.ndarray}` — shape `(3,)`, dimensionless unit vector. Consumed by `VectorMagnetoOpticModel`. | Parameter | Units | Description | |---|---|---| | `macrospin` | — | Configured `LLGMacrospin` instance (must have `alpha > 0`; raises `ValueError` otherwise). | | `H_of_bias` | A/m | Callable returning the applied field vector for a given `BiasPoint`. | | `t_settle_s` | s | Integration duration. Must cover the Gilbert relaxation time `~1/(α·ω_p)`. | | `m0` | — | Initial unit magnetization vector, shape `(3,)`. | | `n_steps` | — | Number of time-evaluation points (default 200; must be ≥ 5). | Raises `RuntimeError` if the trailing quarter of the trajectory deviates from the final value by more than 1e-3 (the spin has not settled); increase `t_settle_s` or `alpha`. ### `pcm_extra_fields` ```python def pcm_extra_fields( switching: PCMSwitching, pulse_of_bias: Callable[[object], tuple], *, x0: float = 0.0, ) -> Callable[[object], dict]: ``` Returns an `extra_fields` closure. At each bias, integrates the JMAK crystallization kinetics through the thermal pulse `pulse_of_bias(bias_point) -> (t_s, T_K)` (equal-length 1-D arrays; `t_s` in **s**, `T_K` in **K**) starting from crystalline fraction `x0`, and emits the final fraction. Emitted dict key: `{'crystalline_fraction': float}` — dimensionless 0–1. Consumed by `PCMModel`. | Parameter | Units | Description | |---|---|---| | `switching` | — | Configured `PCMSwitching` instance (holds JMAK parameters and `T_melt`). | | `pulse_of_bias` | — | Callable returning `(t_s, T_K)` arrays for a given `BiasPoint`. | | `x0` | — | Initial crystalline fraction (default 0.0 = amorphous). Must be in [0, 1]. | Melt-quench (`T >= T_melt`) resets to amorphous inside the integrator. The emitted value is `x(t_end)`. ### `lc_extra_fields` ```python def lc_extra_fields( V_of_bias: Callable[[object], float], *, reduce: str = "midplane", **bvp_kwargs, ) -> Callable[[object], dict]: ``` Returns an `extra_fields` closure. At each bias, solves the two-constant static director BVP at `V_app = V_of_bias(bias_point)` (**V**) and emits the plate-plane director angle. Emitted dict key: `{'director_angle_rad': float or np.ndarray}` — angle in **rad**, plate-plane convention. Consumed by `LiquidCrystalModel`. The BVP returns a field-axis tilt; the `π/2` plate-plane flip is applied exactly once inside the factory via `director_to_extra_fields`. | Parameter | Units | Description | |---|---|---| | `V_of_bias` | V | Callable returning the applied voltage for a given `BiasPoint`. | | `reduce` | — | `'midplane'` (default) — cell-centre angle, natural scalar for a thin film; `'mean'` — profile average; `'profile'` — full `(nz,)` gridded angle (caller responsible for aligning to the optics grid). | | `**bvp_kwargs` | various | Passed verbatim to `director_profile_bvp`: `K11`, `K33` (**N**), `eps_para`, `eps_perp` (dimensionless), `d_planar` (**m**) or `geo`, `anchoring`, `flexo`, etc. | Raises `RuntimeError` if the BVP does not converge (`result.success` is `False`) instead of silently clamping `n_eff`. --- ## See also - [[Architecture Overview]] — the three-stage pipeline in context; bridge data flow diagram
 - [[Pluggable Seams]] — how to wire a BYO carrier solver, optical builder, or optical solver
 - [[Function Reference Analysis Viz and IO]] — `SweepResults` plotting helpers (`dynameta.viz`) and the HDF5/Zarr IO layer (`dynameta.io.store`)

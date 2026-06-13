@@ -5,7 +5,7 @@
 > [[Physics IV Quantum Carrier Models]],
 > [[Physics XI Liquid-Crystal and Magnetization Dynamics]], [[Theory and Conventions]].
 
-[[Physics V The Drude Bridge|Stage 2]] turns the carrier density into a
+[Stage 2](Physics-V-The-Drude-Bridge) turns the carrier density into a
 permittivity through the Drude model. But free-carrier accumulation is only *one*
 way to modulate light. This chapter is the catalogue of the rest — every physical
 mechanism by which a control signal (an electric field, a temperature, a magnetic
@@ -161,7 +161,7 @@ amplitude) switch. `MagnetoOpticModel(eps_r, g)` fixes the magnetization along z
 `fields['m_vector']` (e.g. an LLG trajectory — see
 [[Physics XI Liquid-Crystal and Magnetization Dynamics]]) and is rotation-
 equivariant. The time-domain origin of this tensor is the cyclotron-coupled current
-of the [[Physics VII The FDTD Engine|FDTD MO solver]].
+of the [FDTD MO solver](Physics-VII-The-FDTD-Engine).
 
 ---
 

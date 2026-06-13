@@ -10,7 +10,7 @@ chapter covers DynaMeta's optical-gain physics — the four-level rate equations
 small-signal gain, the cavity threshold, the standing-wave clamp that pins a laser
 above threshold, and the relaxation oscillations — which together let the library
 design and verify active metasurfaces and the gain ADE of the
-[[Physics VII The FDTD Engine|FDTD engine]].
+[FDTD engine](Physics-VII-The-FDTD-Engine).
 
 The simple idea: **pump electrons up to a long-lived excited level so there are
 more electrons up than down (population inversion); a passing photon then

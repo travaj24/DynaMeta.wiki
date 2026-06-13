@@ -176,29 +176,7 @@ Looks up a refractiveindex.info entry via the optional `refractiveindex` package
 @dataclass
 class DrudeOptical(OpticalModel):
     eps_inf:     float
-    m_opt_kg:    float | Callable[[np.ndarray], np.ndarray]
-    gamma_rad_s: float | Callable[[np.ndarray], np.ndarray]
-```
-
-Free-carrier Drude dispersion:
-
-```
-eps(n, lambda) = eps_inf  -  omega_p^2(n) / (omega^2 + i*omega*gamma(n))
-omega_p^2(n)  = n * e^2 / (eps0 * m_opt(n))
-omega         = 2*pi*c / lambda
-```
-
-`m_opt_kg` is the **optical (conductivity) effective mass** — distinct from the DOS mass in `TransportModel`. Both `m_opt_kg` and `gamma_rad_s` may be scalars or callables of n (spatial variation under bias). Requires `n_m3` at call time; raises `ValueError` if `n_m3 is None`.
-
-**Guards:** `m_opt_kg` must be finite and > 0; `gamma_rad_s` must be finite and ≥ 0 (negative gamma would produce Im(ε) < 0 = gain).
-
-| Field | Type | Units | Meaning |
-|---|---|---|---|
-| `eps_inf` | `float` | — | High-frequency background permittivity (ε at infinite frequency, no free-carrier contribution) |
-| `m_opt_kg` | `float \| Callable` | kg | Optical effective mass, or callable m_opt(n_m3) → kg |
-| `gamma_rad_s` | `float \| Callable` | rad/s | Drude damping rate, or callable γ(n_m3) → rad/s |
-
-See [[Physics V The Drude Bridge]] for the derivation and the relationship between γ, τ, and mobility.
+    m_opt_kg:    float | Callable[[np.ndarray], np.ndarray] gamma_rad_s: float | Callable[[np.ndarray], np.ndarray] ``` Free-carrier Drude dispersion: ``` eps(n, lambda) = eps_inf - omega_p^2(n) / (omega^2 + i*omega*gamma(n)) omega_p^2(n) = n * e^2 / (eps0 * m_opt(n)) omega = 2*pi*c / lambda ``` `m_opt_kg` is the **optical (conductivity) effective mass** — distinct from the DOS mass in `TransportModel`. Both `m_opt_kg` and `gamma_rad_s` may be scalars or callables of n (spatial variation under bias). Requires `n_m3` at call time; raises `ValueError` if `n_m3 is None`. **Guards:** `m_opt_kg` must be finite and > 0; `gamma_rad_s` must be finite and ≥ 0 (negative gamma would produce Im(ε) < 0 = gain). | Field | Type | Units | Meaning | |---|---|---|---| | `eps_inf` | `float` | — | High-frequency background permittivity (ε at infinite frequency, no free-carrier contribution) | | `m_opt_kg` | `float \| Callable` | kg | Optical effective mass, or callable m_opt(n_m3) → kg | | `gamma_rad_s` | `float \| Callable` | rad/s | Drude damping rate, or callable γ(n_m3) → rad/s | See [[Physics V The Drude Bridge]] for the derivation and the relationship between γ, τ, and mobility.
 
 ---
 
@@ -269,52 +247,7 @@ Optional deep-level trap states for Stage-1 carrier physics.
 class TransportModel:
     n_bg_m3:                      float
     eps_static:                   float
-    dos_mass_kg_of_n_m3:          Callable[[np.ndarray], np.ndarray]
-    band_gap_eV:                  float = 3.6
-    chi_eV:                       float = 4.5
-    physics:                      Literal["equilibrium", "drift_diffusion", "bipolar_dd"] = "equilibrium"
-    mobility_m2Vs_of_n_m3:        Optional[Callable] = None
-    hole_mobility_m2Vs_of_n_m3:   Optional[Callable] = None
-    tau_srh_s:                    Optional[float] = None
-    traps:                        Optional[TrapSpec] = None
-    field_dependent_mobility:     bool = False
-    v_sat_ms:                     Optional[float] = None
-    ct_beta:                      float = 2.0
-    n_i_m3:                       Optional[float] = None
-    acceptor:                     bool = False
-    net_doping_expr:              Optional[str] = None
-    dos_mass_p_kg:                Optional[float] = None
-```
-
-| Field | Type | Default | Units | Meaning |
-|---|---|---|---|---|
-| `n_bg_m3` | `float` | required | m⁻³ | Background (donor) carrier density |
-| `eps_static` | `float` | required | — | Static relative permittivity for DEVSIM Poisson |
-| `dos_mass_kg_of_n_m3` | `Callable` | required | kg | Density-of-states effective mass; callable of n → conduction-band Nc / Fermi level |
-| `band_gap_eV` | `float` | `3.6` | eV | Band gap (informational) |
-| `chi_eV` | `float` | `4.5` | eV | Electron affinity (informational) |
-| `physics` | `Literal[...]` | `"equilibrium"` | — | Stage-1 formulation: `"equilibrium"` (nonlinear Poisson, Fermi-Dirac, no current); `"drift_diffusion"` (electrons+holes, Scharfetter-Gummel, continuity, recombination); `"bipolar_dd"` (full 3-variable Φ/n/p) |
-| `mobility_m2Vs_of_n_m3` | `Optional[Callable]` | `None` | m²/Vs | Electron drift mobility; required for DD modes |
-| `hole_mobility_m2Vs_of_n_m3` | `Optional[Callable]` | `None` | m²/Vs | Hole drift mobility; required for `"bipolar_dd"` |
-| `tau_srh_s` | `Optional[float]` | `None` | s | SRH recombination lifetime; required for `"bipolar_dd"` |
-| `traps` | `Optional[TrapSpec]` | `None` | — | Deep-level trap states |
-| `field_dependent_mobility` | `bool` | `False` | — | Enable Caughey-Thomas velocity saturation: μ(E) = μ_low / (1+(μ_low|E|/v_sat)^β)^(1/β) |
-| `v_sat_ms` | `Optional[float]` | `None` | m/s | Saturation velocity; required when `field_dependent_mobility=True` |
-| `ct_beta` | `float` | `2.0` | — | Caughey-Thomas exponent β |
-| `n_i_m3` | `Optional[float]` | `None` | m⁻³ | Intrinsic carrier density; required for `"bipolar_dd"` |
-| `acceptor` | `bool` | `False` | — | Uniform p-type doping: NetDoping = −n_bg_m3 |
-| `net_doping_expr` | `Optional[str]` | `None` | — | DEVSIM node-model expression (signed, m⁻³) for an in-region junction, e.g. `"ifelse(x < 1.5e-7, -1e24, 1e24)"` |
-| `dos_mass_p_kg` | `Optional[float]` | `None` | kg | Valence-band DOS mass (→ N_v) for `"bipolar_dd"`; defaults to conduction N_c |
-
-**`__post_init__` constraints:** DD modes require `mobility_m2Vs_of_n_m3`; `"bipolar_dd"` additionally requires `hole_mobility_m2Vs_of_n_m3`, `n_i_m3`, and `tau_srh_s`; `field_dependent_mobility=True` requires `v_sat_ms`.
-
----
-
-## Scattering
-
-`materials/scattering.py` implements the roadmap R2/R3 closures: a density-dependent Kane nonparabolic optical mass, a Matthiessen multi-channel damping, and the `ScatteringModel` bridge that makes both the optical Drude γ and the transport drift mobility derive from the same τ(n;T) law.
-
-See [[Physics V The Drude Bridge]] for the physical motivation.
+    dos_mass_kg_of_n_m3:          Callable[[np.ndarray], np.ndarray] band_gap_eV: float = 3.6 chi_eV: float = 4.5 physics: Literal["equilibrium", "drift_diffusion", "bipolar_dd"] = "equilibrium" mobility_m2Vs_of_n_m3: Optional[Callable] = None hole_mobility_m2Vs_of_n_m3: Optional[Callable] = None tau_srh_s: Optional[float] = None traps: Optional[TrapSpec] = None field_dependent_mobility: bool = False v_sat_ms: Optional[float] = None ct_beta: float = 2.0 n_i_m3: Optional[float] = None acceptor: bool = False net_doping_expr: Optional[str] = None dos_mass_p_kg: Optional[float] = None ``` | Field | Type | Default | Units | Meaning | |---|---|---|---|---| | `n_bg_m3` | `float` | required | m⁻³ | Background (donor) carrier density | | `eps_static` | `float` | required | — | Static relative permittivity for DEVSIM Poisson | | `dos_mass_kg_of_n_m3` | `Callable` | required | kg | Density-of-states effective mass; callable of n → conduction-band Nc / Fermi level | | `band_gap_eV` | `float` | `3.6` | eV | Band gap (informational) | | `chi_eV` | `float` | `4.5` | eV | Electron affinity (informational) | | `physics` | `Literal[...]` | `"equilibrium"` | — | Stage-1 formulation: `"equilibrium"` (nonlinear Poisson, Fermi-Dirac, no current); `"drift_diffusion"` (electrons+holes, Scharfetter-Gummel, continuity, recombination); `"bipolar_dd"` (full 3-variable Φ/n/p) | | `mobility_m2Vs_of_n_m3` | `Optional[Callable]` | `None` | m²/Vs | Electron drift mobility; required for DD modes | | `hole_mobility_m2Vs_of_n_m3` | `Optional[Callable]` | `None` | m²/Vs | Hole drift mobility; required for `"bipolar_dd"` | | `tau_srh_s` | `Optional[float]` | `None` | s | SRH recombination lifetime; required for `"bipolar_dd"` | | `traps` | `Optional[TrapSpec]` | `None` | — | Deep-level trap states | | `field_dependent_mobility` | `bool` | `False` | — | Enable Caughey-Thomas velocity saturation: μ(E) = μ_low / (1+(μ_low|E|/v_sat)^β)^(1/β) | | `v_sat_ms` | `Optional[float]` | `None` | m/s | Saturation velocity; required when `field_dependent_mobility=True` | | `ct_beta` | `float` | `2.0` | — | Caughey-Thomas exponent β | | `n_i_m3` | `Optional[float]` | `None` | m⁻³ | Intrinsic carrier density; required for `"bipolar_dd"` | | `acceptor` | `bool` | `False` | — | Uniform p-type doping: NetDoping = −n_bg_m3 | | `net_doping_expr` | `Optional[str]` | `None` | — | DEVSIM node-model expression (signed, m⁻³) for an in-region junction, e.g. `"ifelse(x < 1.5e-7, -1e24, 1e24)"` | | `dos_mass_p_kg` | `Optional[float]` | `None` | kg | Valence-band DOS mass (→ N_v) for `"bipolar_dd"`; defaults to conduction N_c | **`__post_init__` constraints:** DD modes require `mobility_m2Vs_of_n_m3`; `"bipolar_dd"` additionally requires `hole_mobility_m2Vs_of_n_m3`, `n_i_m3`, and `tau_srh_s`; `field_dependent_mobility=True` requires `v_sat_ms`. --- ## Scattering `materials/scattering.py` implements the roadmap R2/R3 closures: a density-dependent Kane nonparabolic optical mass, a Matthiessen multi-channel damping, and the `ScatteringModel` bridge that makes both the optical Drude γ and the transport drift mobility derive from the same τ(n;T) law. See [[Physics V The Drude Bridge]] for the physical motivation.
 
 ---
 
