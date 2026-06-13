@@ -16,8 +16,7 @@ solver.
 
 ## What problem does it solve?
 
-A tunable metasurface modulator (a representative example is a gated ITO
-nanopatch reflector) is genuinely *multi-physics*: a single number — the
+A tunable metasurface modulator is genuinely *multi-physics*: a single number — the
 reflectance at 1550 nm under +2 V — depends on a semiconductor electrostatics
 problem (how many carriers accumulate at the gate), a condensed-matter problem
 (how those carriers change the dielectric function through the Drude/ENZ
